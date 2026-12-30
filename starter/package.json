@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "classic-admin": "^0.2.0",
+    "classic-admin": "^0.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
