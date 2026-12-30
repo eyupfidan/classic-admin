@@ -176,4 +176,18 @@ export const tr = {
   attachmentDetails: 'Dosya ayrıntıları',
   altText: 'Alternatif metin',
   noMedia: 'Ortam dosyası bulunamadı.',
+
+  // Login
+  username: 'Kullanıcı adı veya e-posta adresi',
+  password: 'Parola',
+  rememberMe: 'Beni hatırla',
+  logIn: 'Giriş yap',
+  lostPassword: 'Parolanızı mı unuttunuz?',
+  getNewPassword: 'Yeni parola al',
+  goToSite: (name) => `← ${name} sitesine git`,
+  usernameEmpty: 'Kullanıcı adınızı veya e-posta adresinizi yazın.',
+  passwordEmpty: 'Parolanızı yazın.',
+  loginFailed: 'Bir sorun oluştu. Biraz sonra yeniden deneyin.',
+  resetIntro: 'Kullanıcı adınızı veya e-posta adresinizi yazın. Parolanızı nasıl sıfırlayacağınızı anlatan bir e-posta alacaksınız.',
+  resetSent: 'Hesap varsa sıfırlama bağlantısı içeren bir e-posta yola çıktı.',
 };

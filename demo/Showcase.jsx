@@ -93,6 +93,7 @@ function Item({ entry }) {
 }
 
 const screens = [
+  ['Login', 'Giriş', 'LoginScreen'],
   ['Admin bar and menu', 'Üst çubuk ve menü', 'AdminShell AdminBar AdminMenu'],
   ['Dashboard', 'Başlangıç', 'WelcomePanel Card GlanceList Timeline'],
   ['All Posts, Pages, Users', 'Tüm yazılar, sayfalar, kullanıcılar', 'ListTable FilterLinks SearchBox'],

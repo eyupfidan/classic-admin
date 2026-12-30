@@ -11,6 +11,7 @@ import { cx } from '../lib/utils.js';
  * @param {ReactNode} [props.footer] - Small print under the content
  * @param {boolean} [props.collapsed] - Controls the narrow, icon-only menu
  * @param {(collapsed: boolean) => void} [props.onCollapse] - Called when the menu is collapsed or expanded
+ * @param {boolean} [props.defaultCollapsed=false] - Initial state of the menu
  */
 export function AdminShell({ bar, menu, footer, collapsed, defaultCollapsed = false, onCollapse, className, children, ...rest }) {
   const t = useStrings();

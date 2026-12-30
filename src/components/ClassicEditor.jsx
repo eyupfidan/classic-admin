@@ -108,6 +108,9 @@ function LinkPanel({ initial, kind, onSubmit }) {
  * @param {number} [props.height=420] - Initial height of the writing area
  * @param {string} [props.label] - Accessible name
  * @param {Ref} [props.ref] - Handle with `focus()` and `insertHTML(html)`
+ * @param {string} [props.defaultValue=''] - Initial HTML when uncontrolled
+ * @param {ReactNode} [props.mediaButtons] - More buttons next to "Add Media"
+ * @param {string} [props.placeholder] - Shown while the editor is empty
  */
 export function ClassicEditor({
   value,

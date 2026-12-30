@@ -13,6 +13,7 @@ const PALETTE = ['#1d2327', '#ffffff', '#d63638', '#dba617', '#f0c33c', '#00a32a
  * @param {(value: string|null) => void} [props.onChange] - Receives the color, or `null` when cleared
  * @param {string[]} [props.palette] - Ready-made colors
  * @param {string} [props.label] - Button text
+ * @param {string|null} [props.defaultValue=null] - Initial color when uncontrolled
  */
 export function ColorPicker({ value, defaultValue = null, onChange, palette = PALETTE, label, disabled, className, ...rest }) {
   const t = useStrings();

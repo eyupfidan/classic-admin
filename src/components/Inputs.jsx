@@ -108,6 +108,7 @@ export function Checkbox({ label, help, onChange, indeterminate = false, classNa
  * @param {(string|{value, label, help, disabled})[]} props.options - Choices
  * @param {string[]} [props.value] - Selected values
  * @param {(value: string[]) => void} [props.onChange] - Receives the new array
+ * @param {string[]} [props.defaultValue=[]] - Initial values when uncontrolled
  */
 export function CheckboxGroup({ options, value, defaultValue = [], onChange, className }) {
   const [selected, setSelected] = useControlled(value, defaultValue, onChange);
@@ -135,6 +136,9 @@ export function CheckboxGroup({ options, value, defaultValue = [], onChange, cla
  * @param {string} [props.value] - Selected value
  * @param {(value: string) => void} [props.onChange] - Receives the new value
  * @param {boolean} [props.inline] - Puts the choices on one line
+ * @param {string} [props.defaultValue] - Initial value when uncontrolled
+ * @param {string} [props.name] - Form field name
+ * @param {string} [props.label] - Accessible name; not needed inside `Field`
  */
 export function RadioGroup({ options, value, defaultValue, onChange, name, inline, className, label }) {
   const auto = useId();
@@ -170,6 +174,7 @@ export function RadioGroup({ options, value, defaultValue, onChange, name, inlin
  * @param {ReactNode} props.label - Clickable label
  * @param {boolean} [props.checked] - Controlled state
  * @param {(checked: boolean) => void} [props.onChange] - Receives the new state
+ * @param {boolean} [props.defaultChecked=false] - Initial state when uncontrolled
  */
 export function Switch({ label, checked, defaultChecked = false, onChange, className, ...rest }) {
   const [on, setOn] = useControlled(checked, defaultChecked, onChange);
@@ -183,12 +188,13 @@ export function Switch({ label, checked, defaultChecked = false, onChange, class
 
 /**
  * A number field with step buttons.
- * @param {number} [props.value] - Controlled value; `null` when empty
+ * @param {number|null} [props.value] - Controlled value; `null` when empty
  * @param {(value: number|null) => void} [props.onChange] - Receives the number
  * @param {number} [props.min] - Lowest value
  * @param {number} [props.max] - Highest value
  * @param {number} [props.step=1] - Step size
  * @param {string} [props.suffix] - Unit after the field
+ * @param {number|null} [props.defaultValue=null] - Initial number when uncontrolled
  */
 export function NumberInput({
   value,
@@ -264,6 +270,10 @@ export function NumberInput({
  * @param {number} [props.value] - Controlled value
  * @param {(value: number) => void} [props.onChange] - Receives the number
  * @param {(value: number) => string} [props.format] - Text next to the slider
+ * @param {number} [props.defaultValue=0] - Initial number when uncontrolled
+ * @param {number} [props.min=0] - Lowest value
+ * @param {number} [props.max=100] - Highest value
+ * @param {number} [props.step=1] - Step size
  */
 export function Slider({ value, defaultValue = 0, onChange, min = 0, max = 100, step = 1, format = String, className, ...rest }) {
   const [number, setNumber] = useControlled(value, defaultValue, onChange);
@@ -300,6 +310,7 @@ const score = (password) => {
  * @param {(value: string) => void} [props.onChange] - Receives the value
  * @param {boolean} [props.meter] - Shows the strength bar
  * @param {(password: string) => 0|1|2|3} [props.strength] - Your own scorer, e.g. zxcvbn
+ * @param {string} [props.defaultValue=''] - Initial text when uncontrolled
  */
 export function PasswordInput({ value, defaultValue = '', onChange, meter, strength = score, className, ...rest }) {
   const t = useStrings();
@@ -341,6 +352,8 @@ export function PasswordInput({ value, defaultValue = '', onChange, meter, stren
  * @param {(query: string) => void} props.onSearch - Receives the trimmed query
  * @param {string} [props.label] - Button text and accessible name
  * @param {boolean} [props.live] - Calls `onSearch` while typing and hides the button
+ * @param {string} [props.defaultValue=''] - Initial query
+ * @param {string} [props.placeholder] - Hint inside the field
  */
 export function SearchBox({ onSearch, defaultValue = '', label, live, placeholder, className, ...rest }) {
   const t = useStrings();

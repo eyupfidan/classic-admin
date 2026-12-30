@@ -81,6 +81,7 @@ function Suggestions({ list, options, open, onClose, anchor, onPick, selected, e
  * @param {string|null} [props.value] - Selected value
  * @param {(value: string|null) => void} [props.onChange] - Receives the value, or `null` when cleared
  * @param {string} [props.placeholder] - Text while empty
+ * @param {string|null} [props.defaultValue=null] - Initial value when uncontrolled
  */
 export function Combobox({ options, value, defaultValue = null, onChange, placeholder, disabled, className, ...rest }) {
   const t = useStrings();
@@ -138,6 +139,8 @@ export function Combobox({ options, value, defaultValue = null, onChange, placeh
  * @param {(value: string[]) => void} [props.onChange] - Receives the new list
  * @param {string[]} [props.suggestions] - Offered while typing
  * @param {string} [props.hint] - Help text; `null` hides it
+ * @param {string[]} [props.defaultValue=[]] - Initial tags when uncontrolled
+ * @param {string} [props.label] - Accessible name
  */
 export function TagInput({ value, defaultValue = [], onChange, suggestions = [], hint, label, className, ...rest }) {
   const t = useStrings();

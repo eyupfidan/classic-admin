@@ -126,3 +126,29 @@ body {
 .demo-screens dd {
   margin: 0;
 }
+.panel-comments {
+  padding: 0;
+}
+.panel-comments > div + div {
+  border-top: 1px solid var(--cl-line-soft);
+}
+.panel-reply {
+  padding: 0 16px 16px;
+}
+.panel-reply .cl-field {
+  display: block;
+  margin-bottom: 10px;
+}
+.panel-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 851px) {
+  .panel-menus.cl-editor-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .panel-menus > aside {
+    order: -1;
+  }
+}

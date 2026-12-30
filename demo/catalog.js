@@ -65,6 +65,7 @@ export const groups = [
       item(['PageHeader', 'ScreenMeta'], layout.PageHeaderExample, 'Sayfa başlığı ve üst çubuktan sarkan “Ekran tercihleri” sekmeleri.'),
       item(['PostBox'], layout.PostBoxExample, 'Editörün çevresindeki katlanan beyaz kutu.'),
       item(['Card', 'CardGrid'], layout.CardExample, 'Düz beyaz kutu ve sığdığı kadar sütun.'),
+      item(['LoginScreen'], layout.LoginScreenExample, 'Parola sıfırlama adımı olan tam sayfa giriş formu. Parolayı sunucunuz denetler.'),
       item(['WelcomePanel'], layout.WelcomePanelExample, 'Başlangıç ekranının üstündeki büyük karşılama kutusu.'),
     ],
   },

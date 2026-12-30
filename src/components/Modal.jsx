@@ -80,6 +80,7 @@ export function Drawer({ side = 'end', className, ...rest }) {
  * @param {boolean} [props.danger] - Marks the action as destructive
  * @param {Function} props.onConfirm - Called on yes
  * @param {Function} props.onCancel - Called on no
+ * @param {string} [props.cancelLabel] - Text of the cancelling button
  */
 export function ConfirmDialog({ open, title, confirmLabel, cancelLabel, danger, onConfirm, onCancel, children }) {
   const t = useStrings();

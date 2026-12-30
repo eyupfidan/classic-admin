@@ -244,6 +244,7 @@ const flatten = (nodes, open, depth = 1, parent = null) =>
  * @param {(id: string) => void} [props.onChange] - Receives the selected id
  * @param {string[]} [props.defaultExpanded] - Ids that start open
  * @param {string} props.label - Accessible name
+ * @param {string|null} [props.defaultValue=null] - Initially selected id
  */
 export function TreeView({ nodes, value, defaultValue = null, onChange, defaultExpanded = [], label, className, ...rest }) {
   const ref = useRef(null);

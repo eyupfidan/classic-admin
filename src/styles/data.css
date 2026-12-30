@@ -171,7 +171,12 @@
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
 }
+.cl-glance li {
+  display: flex;
+  align-items: flex-start;
+}
 .cl-glance .cl-icon {
+  flex: none;
   margin-inline-end: 5px;
   color: var(--cl-icon-color);
 }

@@ -4,8 +4,8 @@
   font-display: block;
 }
 
-/* The shell fills the window. No specificity, so any rule of the app wins. */
-:where(body:has(.cl-shell)) {
+/* These fill the window. No specificity, so any rule of the app wins. */
+:where(body:has(.cl-shell, .cl-login)) {
   margin: 0;
 }
 .cl {

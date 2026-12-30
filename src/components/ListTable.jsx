@@ -35,6 +35,11 @@ export function RowActions({ actions, className, ...rest }) {
  * @param {number} [props.pageSize] - Rows per page
  * @param {ReactNode} [props.toolbar] - Extra controls next to the bulk menu
  * @param {ReactNode} [props.empty] - Shown when there are no rows
+ * @param {any[]} [props.selected] - Controls the checked rows
+ * @param {(keys: any[]) => void} [props.onSelect] - Receives the keys of the checked rows
+ * @param {{key, dir}|null} [props.sort] - Controls the order
+ * @param {(sort: {key, dir}) => void} [props.onSort] - Receives the new order
+ * @param {string} [props.label] - Accessible name of the table
  */
 export function ListTable({
   columns,

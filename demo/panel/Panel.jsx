@@ -15,6 +15,7 @@ import {
   formatDate,
   GlanceList,
   ListTable,
+  LoginScreen,
   MediaGrid,
   Modal,
   PageHeader,
@@ -29,8 +30,11 @@ import {
 } from '../../src/index.js';
 import { useL, useLang } from '../i18n.js';
 import { Preferences } from '../Preferences.jsx';
+import { Comments } from './Comments.jsx';
 import { Editor } from './Editor.jsx';
+import { Menus } from './Menus.jsx';
 import { readImage, useStore } from './store.js';
+import { Users } from './Users.jsx';
 
 const uniq = (list) => [...new Set(list)];
 
@@ -41,6 +45,7 @@ function Dashboard({ db, go }) {
   const posts = live.filter((i) => i.type === 'post').length;
   const pages = live.length - posts;
   const media = db.media.length;
+  const waiting = db.comments.filter((c) => c.state === 'pending').length;
   return (
     <CardGrid>
       <Card title={L('At a Glance', 'Bir bakışta')}>
@@ -49,6 +54,11 @@ function Dashboard({ db, go }) {
             { icon: 'admin-post', label: L(`${posts} ${posts === 1 ? 'Post' : 'Posts'}`, `${posts} yazı`), onClick: () => go('posts') },
             { icon: 'admin-page', label: L(`${pages} ${pages === 1 ? 'Page' : 'Pages'}`, `${pages} sayfa`), onClick: () => go('pages') },
             { icon: 'admin-media', label: L(`${media} ${media === 1 ? 'Image' : 'Images'}`, `${media} görsel`), onClick: () => go('media') },
+            {
+              icon: 'admin-comments',
+              label: L(`${waiting} ${waiting === 1 ? 'Comment' : 'Comments'} to approve`, `${waiting} yorum onay bekliyor`),
+              onClick: () => go('comments'),
+            },
           ]}
         />
         <Button variant="primary" style={{ marginTop: 16 }} onClick={() => go('new')}>
@@ -276,6 +286,7 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
   const [db, save] = useStore(lang);
   const [preview, setPreview] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [user, setUser] = useState(null);
   const first = useRef(db.items.find((i) => i.state !== 'trash'));
   // Like the original, the panel starts in the editor.
   const view = path[0] || (first.current ? 'edit' : 'posts');
@@ -289,7 +300,11 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
     categories: L('Categories', 'Kategoriler'),
     tags: L('Tags', 'Etiketler'),
     media: L('Media Library', 'Ortam kütüphanesi'),
+    comments: L('Comments', 'Yorumlar'),
+    menus: L('Menus', 'Menüler'),
+    users: L('Users', 'Kullanıcılar'),
     settings: L('General Settings', 'Genel ayarlar'),
+    login: t.logIn,
     edit: isPage ? L('Edit Page', 'Sayfayı düzenle') : L('Edit Post', 'Yazıyı düzenle'),
     new: L('Add New Post', 'Yeni yazı ekle'),
     'new-page': L('Add New Page', 'Yeni sayfa ekle'),
@@ -325,6 +340,20 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
     toast(text, op === 'trash' ? { action: { label: L('Undo', 'Geri al'), onClick: () => save(before) } } : undefined);
   };
 
+  if (view === 'login') {
+    return (
+      <LoginScreen
+        siteName={db.site}
+        message={L('You are logged out. In this demo any username and password works.', 'Çıkış yaptınız. Bu demoda her kullanıcı adı ve parola geçerlidir.')}
+        onLogin={async () => {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          go('home');
+        }}
+        onForgotPassword={() => new Promise((resolve) => setTimeout(resolve, 500))}
+      />
+    );
+  }
+
   const editing = ['edit', 'new', 'new-page'].includes(view);
   const current = view === 'edit' ? (isPage ? 'pages' : 'posts') : view;
   let body;
@@ -353,6 +382,7 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
       posts: [names.new, () => go('new')],
       pages: [names['new-page'], () => go('new-page')],
       media: [L('Add New File', 'Dosya yükle'), () => setUploading(!uploading)],
+      users: [L('Add New User', 'Yeni kullanıcı ekle'), () => setUser({ name: '', email: '', role: 'author' })],
     }[view];
     body = (
       <>
@@ -362,6 +392,9 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
         {view === 'pages' && <List key="pages" type="page" {...{ db, go, change }} onPreview={setPreview} />}
         {(view === 'categories' || view === 'tags') && <Terms key={view} {...{ db, save, view }} />}
         {view === 'media' && <Media {...{ db, save, uploading, setUploading }} />}
+        {view === 'comments' && <Comments {...{ db, save }} />}
+        {view === 'menus' && <Menus {...{ db, save, dirty }} />}
+        {view === 'users' && <Users {...{ db, save }} editing={user} setEditing={setUser} />}
         {view === 'settings' && <Settings {...{ db, save, scheme, setScheme }} />}
       </>
     );
@@ -377,6 +410,9 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
               <Preferences {...{ lang, setLang, scheme, setScheme }} />
               <AdminBarItem compact avatar={{ name: db.author }} aria-label={db.author} onClick={() => go('settings')}>
                 {L('Howdy', 'Merhaba')}, {db.author}
+              </AdminBarItem>
+              <AdminBarItem icon="exit" compact aria-label={L('Log Out', 'Çıkış yap')} onClick={() => go('login')}>
+                {L('Log Out', 'Çıkış yap')}
               </AdminBarItem>
             </>
           }
@@ -420,7 +456,10 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
                 { id: 'new-page', label: names['new-page'] },
               ],
             },
+            { id: 'comments', label: names.comments, icon: 'admin-comments', count: db.comments.filter((c) => c.state === 'pending').length },
             { type: 'separator' },
+            { id: 'menus', label: names.menus, icon: 'menu' },
+            { id: 'users', label: names.users, icon: 'admin-users' },
             { id: 'settings', label: L('Settings', 'Ayarlar'), icon: 'admin-settings' },
           ]}
         />

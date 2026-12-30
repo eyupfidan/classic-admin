@@ -176,4 +176,18 @@ export const en = {
   attachmentDetails: 'Attachment Details',
   altText: 'Alternative Text',
   noMedia: 'No media files found.',
+
+  // Login
+  username: 'Username or Email Address',
+  password: 'Password',
+  rememberMe: 'Remember Me',
+  logIn: 'Log In',
+  lostPassword: 'Lost your password?',
+  getNewPassword: 'Get New Password',
+  goToSite: (name) => `← Go to ${name}`,
+  usernameEmpty: 'Enter your username or email address.',
+  passwordEmpty: 'Enter your password.',
+  loginFailed: 'Something went wrong. Try again in a moment.',
+  resetIntro: 'Enter your username or email address. You will receive an email with instructions on how to reset your password.',
+  resetSent: 'If the account exists, an email with a reset link is on its way.',
 };

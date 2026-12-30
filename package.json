@@ -1,6 +1,6 @@
 {
   "name": "classic-admin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build your own CMS with the classic WordPress admin people already know, as React components",
   "keywords": [
     "cms",
@@ -28,6 +28,7 @@
     "i18n",
     "rtl",
     "turkish",
+    "typescript",
     "javascript"
   ],
   "type": "module",
@@ -48,12 +49,22 @@
   ],
   "main": "./dist/classic-admin.cjs",
   "module": "./dist/classic-admin.js",
+  "types": "./dist/classic-admin.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/classic-admin.js",
-      "require": "./dist/classic-admin.cjs"
+      "import": {
+        "types": "./dist/classic-admin.d.ts",
+        "default": "./dist/classic-admin.js"
+      },
+      "require": {
+        "types": "./dist/classic-admin.d.cts",
+        "default": "./dist/classic-admin.cjs"
+      }
     },
-    "./style.css": "./dist/classic-admin.css"
+    "./style.css": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/classic-admin.css"
+    }
   },
   "sideEffects": [
     "**/*.css",
@@ -61,11 +72,12 @@
   ],
   "scripts": {
     "dev": "vite --config vite.demo.config.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-types.js",
     "build:showcase": "vite build --config vite.demo.config.js",
     "test": "vitest run",
-    "prepack": "npm run build",
-    "prepublishOnly": "npm test"
+    "prepack": "npm run build && npm run test:types",
+    "prepublishOnly": "npm test",
+    "test:types": "tsc -p test/types"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -76,10 +88,13 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },

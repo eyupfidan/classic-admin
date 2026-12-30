@@ -12,6 +12,7 @@ import {
   ClassicProvider,
   ListTable,
   locales,
+  LoginScreen,
   NumberInput,
   PublishBox,
   sanitizeHTML,
@@ -235,6 +236,49 @@ describe('behavior', () => {
     expect(onChange).toHaveBeenLastCalledWith('<p>b</p>');
     fireEvent.click(screen.getByRole('button', { name: 'Visual' }));
     expect(container.querySelector('.cl-editor-area').innerHTML).toBe('<p>b</p>');
+  });
+});
+
+describe('LoginScreen', () => {
+  const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const press = (name) => act(async () => fireEvent.click(screen.getByRole('button', { name })));
+
+  it('asks for missing fields first, then shows the error and clears the password', async () => {
+    const onLogin = vi.fn(async () => 'Wrong password.');
+    render(<LoginScreen siteName="Site" onLogin={onLogin} />);
+    await press('Log In');
+    expect(screen.getByText('Enter your username or email address.')).toBeTruthy();
+    fill('Username or Email Address', ' ada ');
+    await press('Log In');
+    expect(screen.getByText('Enter your password.')).toBeTruthy();
+    expect(onLogin).not.toHaveBeenCalled();
+    fill('Password', ' pass word ');
+    fireEvent.click(screen.getByLabelText('Remember Me'));
+    await press('Log In');
+    expect(onLogin).toHaveBeenCalledWith({ username: 'ada', password: ' pass word ', remember: true });
+    expect(screen.getByText('Wrong password.')).toBeTruthy();
+    expect(screen.getByLabelText('Password').value).toBe('');
+    expect(document.activeElement).toBe(screen.getByLabelText('Password'));
+  });
+
+  it('hides technical errors', async () => {
+    render(<LoginScreen siteName="Site" defaultUsername="ada" onLogin={() => Promise.reject(new Error('ECONNREFUSED'))} />);
+    fill('Password', 'x');
+    await press('Log In');
+    expect(screen.queryByText(/ECONN/)).toBeNull();
+    expect(screen.getByText(/Something went wrong/)).toBeTruthy();
+  });
+
+  it('sends the reset request and returns to the login form', async () => {
+    const onForgotPassword = vi.fn();
+    render(<LoginScreen siteName="Site" onLogin={() => {}} onForgotPassword={onForgotPassword} />);
+    await press('Lost your password?');
+    expect(screen.queryByLabelText('Password')).toBeNull();
+    fill('Username or Email Address', 'ada');
+    await press('Get New Password');
+    expect(onForgotPassword).toHaveBeenCalledWith({ username: 'ada' });
+    expect(screen.getByText(/reset link is on its way/)).toBeTruthy();
+    expect(screen.getByLabelText('Password')).toBeTruthy();
   });
 });
 

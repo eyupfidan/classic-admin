@@ -7,14 +7,17 @@ import { EditScreen, EmptyTrash, PostList, SettingsForm } from './examples/guide
 import { useL, useLang } from './i18n.js';
 
 export const chapters = [
-  { id: 'install', en: 'Install', tr: 'Kurulum' },
+  { id: 'starter', en: 'Quick start', tr: 'Hızlı başlangıç' },
+  { id: 'install', en: 'Add to your app', tr: 'Uygulamanıza ekleyin' },
   { id: 'first-screen', en: 'First screen', tr: 'İlk ekran' },
   { id: 'frame', en: 'Page frame and menu', tr: 'Sayfa çerçevesi ve menü' },
   { id: 'form', en: 'Settings form', tr: 'Ayar formu' },
   { id: 'list', en: 'Post list', tr: 'Yazı listesi' },
   { id: 'editor', en: 'Edit screen', tr: 'Düzenleme ekranı' },
   { id: 'messages', en: 'Messages and questions', tr: 'İletiler ve sorular' },
+  { id: 'login', en: 'Login', tr: 'Giriş' },
   { id: 'api', en: 'Your own API', tr: 'Kendi API’niz' },
+  { id: 'typescript', en: 'TypeScript', tr: 'TypeScript' },
   { id: 'look', en: 'Colors and languages', tr: 'Renkler ve diller' },
   { id: 'live', en: 'Before you go live', tr: 'Canlıya geçmeden' },
 ];
@@ -71,6 +74,18 @@ export function Guide({ go }) {
           'Boş bir React uygulamasından çalışan bir yönetim paneline. Örnekler bu sayfada çalışır, altlarındaki kod kopyalanabilir.',
         )}
       </p>
+
+      <Chapter
+        id="starter"
+        text={L(
+          'The starter is a small CMS panel with a login, posts, media and settings. It runs right away; then replace the functions in `src/api.js` with calls to your backend. Until you do, it lets anyone log in.',
+          'Başlangıç projesi girişi, yazıları, ortamı ve ayarları olan küçük bir CMS panelidir. Hemen çalışır; ardından `src/api.js` içindeki işlevlerin yerine kendi sunucunuza giden çağrıları koyun. O zamana kadar herkesin girişini kabul eder.',
+        )}
+        code={`npx degit eyupfidan/classic-admin/starter my-admin
+cd my-admin
+npm install
+npm run dev`}
+      />
 
       <Chapter
         id="install"
@@ -188,6 +203,32 @@ export default function App() {
       />
 
       <Chapter
+        id="login"
+        text={L(
+          '`LoginScreen` collects the username and password and shows the error text you return. Your server checks them and starts the session. Leave out `onForgotPassword` to hide “Lost your password?”.',
+          '`LoginScreen` kullanıcı adını ve parolayı alır, döndürdüğünüz hata metnini gösterir. Denetimi ve oturumu sunucunuz yapar. “Parolanızı mı unuttunuz?” bağlantısını gizlemek için `onForgotPassword` vermeyin.',
+        )}
+        code={`if (!user) {
+  return (
+    <LoginScreen
+      siteName="${L('My Site', 'Sitem')}"
+      onLogin={async ({ username, password, remember }) => {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, remember }),
+        });
+        if (response.status === 401) return '${L('Wrong username or password.', 'Kullanıcı adı veya parola yanlış.')}';
+        if (!response.ok) throw new Error(response.statusText);
+        setUser(await response.json());
+      }}
+      onForgotPassword={({ username }) => requestReset(username)}
+    />
+  );
+}`}
+      />
+
+      <Chapter
         id="api"
         text={L(
           'The components never load or save anything. You fetch the data, pass it in, and save it when they call you back. This is a complete panel with a list, an editor and saving; change the two functions at the top for your API.',
@@ -196,7 +237,7 @@ export default function App() {
         code={fullPanel(lang === 'tr' ? readmeTr : readmeEn)}
       >
         <p>
-          {L('The sample panel is a larger starting point. All its reading and saving is in one file, ', 'Örnek panel daha geniş bir başlangıç noktasıdır. Tüm okuma ve kaydetme tek dosyadadır: ')}
+          {L('For comments, menus and users, look at the sample panel. All its reading and saving is in one file, ', 'Yorumlar, menüler ve kullanıcılar için örnek panele bakın. Tüm okuma ve kaydetme tek dosyadadır: ')}
           <a className="cl-link" href="https://github.com/eyupfidan/classic-admin/blob/main/demo/panel/store.js">
             store.js
           </a>
@@ -204,6 +245,24 @@ export default function App() {
         </p>
         <Button onClick={() => go('panel')}>{L('Open the sample panel', 'Örnek paneli aç')}</Button>
       </Chapter>
+
+      <Chapter
+        id="typescript"
+        text={L(
+          'The types come with the package and your editor shows the description of every prop. `ListTable` knows the type of your rows.',
+          'Tipler paketle birlikte gelir, editörünüz her özelliğin açıklamasını gösterir. `ListTable` satırlarınızın tipini tanır.',
+        )}
+        code={`import { ListTable, type Column } from 'classic-admin';
+
+type Post = { id: number; title: string; words: number };
+
+const columns: Column<Post>[] = [
+  { key: 'title', label: '${L('Title', 'Başlık')}', sortable: true },
+  { key: 'words', label: '${L('Words', 'Sözcük')}', render: (post) => post.words.toLocaleString() },
+];
+
+<ListTable rows={posts} columns={columns} />`}
+      />
 
       <Chapter
         id="look"

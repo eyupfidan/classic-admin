@@ -26,8 +26,10 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 
 ## What you get
 
-- **A full sample panel** to start from: posts, pages, categories, tags, media, settings, trash and preview
-- **79 components**, from buttons to a complete post editor that does not need TinyMCE
+- **A full sample panel** to look at: posts, pages, categories, tags, media, comments, menus, users, settings, trash and preview
+- **80 components**, from the login screen to a complete post editor that does not need TinyMCE
+- **A starter project** with login, posts, media and settings, ready for your API
+- **TypeScript types** for every component, with descriptions in your editor
 - **9 color schemes**, the ones from the WordPress profile screen
 - **English by default**, Turkish included, any other language with one object, right-to-left layouts too
 - **Keyboard and screen reader support** in menus, dialogs, tabs, trees and tables
@@ -37,6 +39,7 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 
 | WordPress screen | Build it with |
 | --- | --- |
+| Login | `LoginScreen` |
 | Admin bar and menu | `AdminShell`, `AdminBar`, `AdminMenu` |
 | Dashboard | `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
 | All Posts, Pages, Users | `ListTable`, `FilterLinks`, `SearchBox` |
@@ -55,7 +58,7 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 | --- | --- |
 | Basics | Button, ButtonGroup, SplitButton, Icon, Badge, CountBubble, Avatar, Kbd, Spinner, ProgressBar, Skeleton |
 | Forms | Field, SettingsTable, TextInput, Textarea, Select, Checkbox, CheckboxGroup, RadioGroup, Switch, NumberInput, Slider, PasswordInput, SearchBox, Combobox, TagInput, DateInput, Calendar, ColorPicker, FileDrop, SchemePicker |
-| Layout | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
+| Layout | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, LoginScreen, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
 | Navigation | Tabs, FilterLinks, Pagination, Breadcrumbs, Stepper, Accordion, DropdownMenu, CommandPalette |
 | Data | ListTable, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
 | Feedback | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, EmptyState, `useToast()`, `useConfirm()` |
@@ -68,7 +71,20 @@ npm install
 npm run dev
 ```
 
-## Setup
+## Start a new panel
+
+The [starter](starter) is a small CMS panel with a login, posts, media and settings:
+
+```sh
+npx degit eyupfidan/classic-admin/starter my-admin
+cd my-admin
+npm install
+npm run dev
+```
+
+It runs right away and keeps its data in the browser. All reading and saving is in one file, [src/api.js](starter/src/api.js); replace its functions with calls to your backend. Until you do, it lets anyone log in.
+
+## Add it to an existing app
 
 Requires React 19.
 
@@ -197,7 +213,7 @@ export default function Admin() {
 }
 ```
 
-For everything else, start from the sample panel in [demo/panel](demo/panel). All reading and saving happens in one file, [store.js](demo/panel/store.js), which uses the browser's storage. Replace it with calls to your API.
+The [starter](starter) adds a login, categories, media and settings to this. For comments, menus and users, see the sample panel in [demo/panel](demo/panel).
 
 Before you go live, your backend has to check who is logged in, what they may do, and the HTML they send.
 
@@ -257,6 +273,23 @@ const [picking, setPicking] = useState(false);
 />
 ```
 
+## TypeScript
+
+The types come with the package. Every component has a props type, and `ListTable` knows your rows:
+
+```tsx
+import { ListTable, type Column } from 'classic-admin';
+
+type Post = { id: number; title: string; words: number };
+
+const columns: Column<Post>[] = [
+  { key: 'title', label: 'Title', sortable: true },
+  { key: 'words', label: 'Words', render: (post) => post.words.toLocaleString() },
+];
+
+<ListTable rows={posts} columns={columns} />
+```
+
 ## Color schemes
 
 ![The nine color schemes: Default, Light, Modern, Blue, Coffee, Ectoplasm, Midnight, Ocean and Sunrise](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/color-schemes.webp)
@@ -309,7 +342,8 @@ The menu becomes a drawer, the sidebar moves below the editor, and table rows op
 ```sh
 npm run dev             # showcase with live reload
 npm test                # tests
-npm run build           # library, to dist/
+npm run build           # library and types, to dist/
+npm run test:types      # checks the types, after a build
 npm run build:showcase  # static showcase, to showcase/; opens with a double click
 ```
 

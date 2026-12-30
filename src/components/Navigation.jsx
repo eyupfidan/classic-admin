@@ -8,8 +8,10 @@ import { Modal } from './Modal.jsx';
 /**
  * The "All (3) | Published (1) | Draft (2)" row above lists.
  * @param {{id, label, count}[]} props.items - Filters
- * @param {string} props.value - Active filter id
- * @param {(id: string) => void} props.onChange - Receives the clicked id
+ * @param {string} [props.value] - Active filter id
+ * @param {(id: string) => void} [props.onChange] - Receives the clicked id
+ * @param {string} [props.defaultValue] - Initial filter when uncontrolled
+ * @param {string} [props.label] - Accessible name
  */
 export function FilterLinks({ items, value, defaultValue, onChange, label, className, ...rest }) {
   const [active, setActive] = useControlled(value, defaultValue ?? items[0]?.id, onChange);
@@ -151,6 +153,7 @@ export function Stepper({ steps, current, onChange, className, ...rest }) {
  * @param {string[]} [props.value] - Ids of the open sections
  * @param {(ids: string[]) => void} [props.onChange] - Receives the open ids
  * @param {boolean} [props.multiple] - Allows several open sections
+ * @param {string[]} [props.defaultValue=[]] - Initially open sections
  */
 export function Accordion({ items, value, defaultValue = [], onChange, multiple, className, ...rest }) {
   const base = useId();
@@ -187,6 +190,7 @@ export function Accordion({ items, value, defaultValue = [], onChange, multiple,
  * @param {boolean} props.open - Whether it is shown
  * @param {(open: boolean) => void} props.onOpenChange - Called when it opens or closes
  * @param {boolean} [props.hotkey=true] - Opens with Ctrl+K or ⌘K
+ * @param {string} [props.placeholder] - Hint inside the search field
  */
 export function CommandPalette({ commands, open, onOpenChange, hotkey = true, placeholder }) {
   const t = useStrings();

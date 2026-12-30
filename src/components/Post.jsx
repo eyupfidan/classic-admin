@@ -96,6 +96,7 @@ export function Permalink({ base, slug, onChange, onOpen, className, ...rest }) 
  * @param {Function} [props.onPreview] - Shows the Preview button
  * @param {Function} [props.onTrash] - Shows the trash link
  * @param {boolean} [props.busy] - Shows progress on the main button
+ * @param {('public'|'password'|'private')[]} [props.visibilities=['public', 'private']] - Choices for the visibility
  */
 export function PublishBox({
   status,

@@ -71,6 +71,9 @@ export function ButtonGroup({ label, className, children, ...rest }) {
  * A main action with less frequent alternatives behind an arrow.
  * @param {{label: string, onSelect: Function, icon?: string, danger?: boolean}[]} props.actions - Menu entries
  * @param {Function} props.onClick - Main action
+ * @param {'secondary'|'primary'|'danger'} [props.variant='secondary'] - Visual style
+ * @param {'small'|'normal'|'large'|'hero'} [props.size='normal'] - Height and padding
+ * @param {string} [props.menuLabel] - Accessible name of the arrow
  */
 export function SplitButton({ actions, children, variant = 'secondary', size, disabled, menuLabel, className, ...rest }) {
   const t = useStrings();

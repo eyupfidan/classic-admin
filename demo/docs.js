@@ -1,3 +1,5 @@
+import { readComponents } from '../scripts/jsdoc.js';
+
 // Everything the showcase documents is read from the source files, so it cannot drift from the code.
 const components = import.meta.glob('../src/components/*.jsx', { query: '?raw', import: 'default', eager: true });
 const examples = import.meta.glob('./examples/*.jsx', { query: '?raw', import: 'default', eager: true });
@@ -11,14 +13,7 @@ const exportNames = new Map(
 /** { Button: { text, props: [{ name, type, required, initial, text }] } } */
 export const api = {};
 for (const source of Object.values(components)) {
-  for (const [, comment, name] of source.matchAll(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function ([A-Z]\w*)/g)) {
-    const lines = comment.split('\n').map((line) => line.replace(/^\s*\* ?/, '').trim()).filter(Boolean);
-    const props = lines
-      .map((line) => /^@param \{(.*)\} (\[?)props\.(\w+)(?:=([^\]]*))?\]?\s+- (.*)$/.exec(line))
-      .filter(Boolean)
-      .map(([, type, optional, prop, initial, text]) => ({ name: prop, type, required: !optional, initial, text }));
-    api[name] = { text: lines.filter((line) => !line.startsWith('@')).join(' '), props };
-  }
+  for (const { name, text, props } of readComponents(source)) api[name] = { text, props };
 }
 
 /** Source of one example, with `L('en', 'tr')` replaced by the text of the current language. */

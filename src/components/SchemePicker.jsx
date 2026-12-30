@@ -19,6 +19,7 @@ export const schemes = {
  * The color scheme chooser from the profile screen. Pass the result to `ClassicProvider`.
  * @param {string} [props.value] - Scheme name
  * @param {(scheme: string) => void} [props.onChange] - Receives the new name
+ * @param {string} [props.defaultValue='default'] - Initial scheme when uncontrolled
  */
 export function SchemePicker({ value, defaultValue = 'default', onChange, className, ...rest }) {
   const t = useStrings();

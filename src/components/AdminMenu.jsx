@@ -82,6 +82,7 @@ function MenuGroup({ item, current, collapsed, onSelect }) {
  * @param {string} props.current - Id of the active entry or child
  * @param {(id: string) => void} props.onNavigate - Receives the clicked id
  * @param {boolean} [props.collapsible=true] - Shows "Collapse menu"
+ * @param {string} [props.label] - Accessible name
  */
 export function AdminMenu({ items, current, onNavigate, collapsible = true, label, className, ...rest }) {
   const t = useStrings();

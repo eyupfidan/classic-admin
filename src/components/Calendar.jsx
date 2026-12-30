@@ -19,11 +19,13 @@ const firstWeekday = (code) => {
 
 /**
  * A month grid. Arrow keys move by day and week, Page Up/Down by month.
- * @param {string} [props.value] - Selected day as `YYYY-MM-DD`
+ * @param {string|null} [props.value] - Selected day as `YYYY-MM-DD`
  * @param {(value: string) => void} [props.onChange] - Receives the picked day
  * @param {string} [props.min] - Earliest day
  * @param {string} [props.max] - Latest day
  * @param {string[]} [props.marked] - Days with a dot, e.g. days with posts
+ * @param {string|null} [props.defaultValue=null] - Initial day when uncontrolled
+ * @param {boolean} [props.autoFocus] - Moves the focus to the selected day
  */
 export function Calendar({ value, defaultValue = null, onChange, min, max, marked = [], autoFocus, className, ...rest }) {
   const t = useStrings();
@@ -138,6 +140,10 @@ export function Calendar({ value, defaultValue = null, onChange, min, max, marke
  * @param {string|null} [props.value] - Day as `YYYY-MM-DD`
  * @param {(value: string|null) => void} [props.onChange] - Receives the day, or `null` when cleared
  * @param {string} [props.placeholder] - Text while empty
+ * @param {string|null} [props.defaultValue=null] - Initial day when uncontrolled
+ * @param {string} [props.min] - First day that can be chosen
+ * @param {string} [props.max] - Last day that can be chosen
+ * @param {boolean} [props.clearable=true] - Shows a button that empties the field
  */
 export function DateInput({ value, defaultValue = null, onChange, min, max, placeholder, clearable = true, disabled, className, ...rest }) {
   const t = useStrings();

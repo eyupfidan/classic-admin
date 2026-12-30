@@ -8,9 +8,11 @@ import {
   CardGrid,
   Checkbox,
   DropdownMenu,
+  LoginScreen,
   PageHeader,
   PostBox,
   ScreenMeta,
+  useToast,
   WelcomePanel,
 } from '../../src/index.js';
 import { useL } from '../i18n.js';
@@ -187,3 +189,24 @@ export const shellCode = `<AdminShell
     <ClassicEditor />
   </EditorLayout>
 </AdminShell>`;
+
+export function LoginScreenExample() {
+  const L = useL();
+  const toast = useToast();
+  return (
+    <LoginScreen
+      style={{ minHeight: 0 }}
+      siteName="Rota Defteri"
+      siteUrl="#/layout"
+      onLogin={async ({ username, password }) => {
+        // Ask your server here.
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        if (password !== 'demo') return L('Wrong password. Here it is “demo”.', 'Parola yanlış. Burada “demo”.');
+        toast(L(`Welcome, ${username}.`, `Hoş geldiniz, ${username}.`), { type: 'success' });
+      }}
+      onForgotPassword={async () => {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }}
+    />
+  );
+}

@@ -57,6 +57,8 @@ export function MediaGrid({ items, onOpen, value, onChange, multiple, captions =
  * @param {(files: File[]) => void} [props.onUpload] - Adds the upload tab
  * @param {string} [props.title] - Heading
  * @param {string} [props.selectLabel] - Text of the main button
+ * @param {string} [props.accept='image/*'] - Allowed types for uploads
+ * @param {number} [props.maxSize] - Largest upload in bytes
  */
 export function MediaPicker({ open, onClose, items, onSelect, onUpload, accept = 'image/*', maxSize, title, selectLabel }) {
   const t = useStrings();
@@ -171,6 +173,7 @@ export function FeaturedImage({ image, onPick, onRemove, className, ...rest }) {
  * @param {(value: string[]) => void} [props.onChange] - Receives the checked values
  * @param {string[]} [props.popular] - Values for the "Most Used" tab
  * @param {(name: string) => void} [props.onCreate] - Shows the "Add New Category" form
+ * @param {string[]} [props.defaultValue=[]] - Initial values when uncontrolled
  */
 export function CategoryBox({ options, value, defaultValue = [], onChange, popular, onCreate, className, ...rest }) {
   const t = useStrings();

@@ -10,6 +10,7 @@ import { CountBubble } from './Badge.jsx';
  * @param {(id: string) => void} [props.onChange] - Receives the new id
  * @param {'page'|'box'} [props.variant='page'] - Page-level or in-box size
  * @param {string} [props.label] - Accessible name
+ * @param {string} [props.defaultValue] - Initial tab when uncontrolled
  */
 export function Tabs({ tabs, value, defaultValue, onChange, variant = 'page', label, className, ...rest }) {
   const t = useStrings();

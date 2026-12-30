@@ -38,6 +38,7 @@ export { SchemePicker, schemes } from './components/SchemePicker.jsx';
 export { AdminShell } from './components/AdminShell.jsx';
 export { AdminBar, AdminBarItem } from './components/AdminBar.jsx';
 export { AdminMenu } from './components/AdminMenu.jsx';
+export { LoginScreen } from './components/LoginScreen.jsx';
 export { Card, CardGrid, EditorLayout, PageHeader, PostBox, ScreenMeta, WelcomePanel } from './components/Layout.jsx';
 
 // Navigation

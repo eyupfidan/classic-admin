@@ -26,8 +26,10 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 
 ## Neler var
 
-- Başlangıç için **eksiksiz bir örnek panel**: yazılar, sayfalar, kategoriler, etiketler, ortam, ayarlar, çöp ve ön izleme
-- **79 bileşen**: düğmeden, TinyMCE gerektirmeyen tam bir yazı editörüne kadar
+- İncelemek için **eksiksiz bir örnek panel**: yazılar, sayfalar, kategoriler, etiketler, ortam, yorumlar, menüler, kullanıcılar, ayarlar, çöp ve ön izleme
+- **80 bileşen**: giriş ekranından, TinyMCE gerektirmeyen tam bir yazı editörüne kadar
+- **Başlangıç projesi**: giriş, yazılar, ortam ve ayarlarla, API'nize bağlanmaya hazır
+- **TypeScript tipleri**: her bileşen için, açıklamaları editörünüzde görünür
 - **9 renk düzeni**: WordPress profil ekranındakiler
 - **Varsayılan İngilizce**, Türkçe hazır, diğer diller tek bir nesneyle; sağdan sola düzen de var
 - **Klavye ve ekran okuyucu desteği**: menü, pencere, sekme, ağaç ve tablolarda
@@ -37,6 +39,7 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 
 | WordPress ekranı | Kullanacağınız bileşenler |
 | --- | --- |
+| Giriş | `LoginScreen` |
 | Üst çubuk ve menü | `AdminShell`, `AdminBar`, `AdminMenu` |
 | Başlangıç | `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
 | Tüm yazılar, sayfalar, kullanıcılar | `ListTable`, `FilterLinks`, `SearchBox` |
@@ -55,7 +58,7 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 | --- | --- |
 | Temel | Button, ButtonGroup, SplitButton, Icon, Badge, CountBubble, Avatar, Kbd, Spinner, ProgressBar, Skeleton |
 | Formlar | Field, SettingsTable, TextInput, Textarea, Select, Checkbox, CheckboxGroup, RadioGroup, Switch, NumberInput, Slider, PasswordInput, SearchBox, Combobox, TagInput, DateInput, Calendar, ColorPicker, FileDrop, SchemePicker |
-| Yerleşim | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
+| Yerleşim | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, LoginScreen, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
 | Gezinme | Tabs, FilterLinks, Pagination, Breadcrumbs, Stepper, Accordion, DropdownMenu, CommandPalette |
 | Veri | ListTable, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
 | Geri bildirim | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, EmptyState, `useToast()`, `useConfirm()` |
@@ -68,7 +71,20 @@ npm install
 npm run dev
 ```
 
-## Kurulum
+## Yeni bir panele başlayın
+
+[Başlangıç projesi](starter), girişi, yazıları, ortamı ve ayarları olan küçük bir CMS panelidir:
+
+```sh
+npx degit eyupfidan/classic-admin/starter my-admin
+cd my-admin
+npm install
+npm run dev
+```
+
+Hemen çalışır ve verilerini tarayıcıda tutar. Ekran metinleri İngilizcedir. Tüm okuma ve kaydetme tek dosyadadır: [src/api.js](starter/src/api.js). İçindeki işlevlerin yerine kendi sunucunuza giden çağrıları koyun; o zamana kadar herkesin girişini kabul eder.
+
+## Var olan bir uygulamaya ekleyin
 
 React 19 gerekir.
 
@@ -197,7 +213,7 @@ export default function Admin() {
 }
 ```
 
-Gerisi için [demo/panel](demo/panel) içindeki örnek panelden başlayın. Tüm okuma ve kaydetme tek dosyadadır: [store.js](demo/panel/store.js). Bu dosya tarayıcının depolamasını kullanır; yerine kendi API çağrılarınızı koyun.
+[Başlangıç projesi](starter) buna girişi, kategorileri, ortamı ve ayarları ekler. Yorumlar, menüler ve kullanıcılar için [demo/panel](demo/panel) içindeki örnek panele bakın.
 
 Canlıya geçmeden önce sunucunuz kimin giriş yaptığını, neye yetkisi olduğunu ve gönderilen HTML'i denetlemelidir.
 
@@ -257,6 +273,23 @@ const [picking, setPicking] = useState(false);
 />
 ```
 
+## TypeScript
+
+Tipler paketle birlikte gelir. Her bileşenin bir özellik tipi vardır, `ListTable` da satırlarınızı tanır:
+
+```tsx
+import { ListTable, type Column } from 'classic-admin';
+
+type Post = { id: number; title: string; words: number };
+
+const columns: Column<Post>[] = [
+  { key: 'title', label: 'Başlık', sortable: true },
+  { key: 'words', label: 'Sözcük', render: (post) => post.words.toLocaleString() },
+];
+
+<ListTable rows={posts} columns={columns} />
+```
+
 ## Renk düzenleri
 
 ![Dokuz renk düzeni: varsayılan, açık, modern, mavi, kahve, ektoplazma, gece yarısı, okyanus ve gün doğumu](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/color-schemes.webp)
@@ -309,7 +342,8 @@ Menü yandan açılır, yan kutular editörün altına iner, tablo satırları t
 ```sh
 npm run dev             # canlı yenilenen vitrin
 npm test                # testler
-npm run build           # kütüphane, dist/ içine
+npm run build           # kütüphane ve tipler, dist/ içine
+npm run test:types      # tipleri denetler, derlemeden sonra
 npm run build:showcase  # durağan vitrin, showcase/ içine; çift tıklayınca açılır
 ```
 

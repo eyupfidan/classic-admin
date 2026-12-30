@@ -11,6 +11,23 @@ export const tr = {
     { id: 2, src: 'images/goreme.jpg', alt: 'Göreme üzerinde sıcak hava balonları' },
     { id: 3, src: 'images/balonlar.jpg', alt: 'Gün ışığında sarı balon' },
   ],
+  comments: [
+    { id: 1, author: 'Ege Tuna', date: '2026-12-29T18:05:00', state: 'pending', post: 2, text: 'Hangi iskeleden bindiniz? Haftaya ben de gideceğim.' },
+    { id: 2, author: 'Ada Kaya', date: '2026-12-18T09:12:00', state: 'approved', post: 2, text: 'Okurken deniz kokusunu duydum. Teşekkürler.' },
+    { id: 3, author: 'Mira', date: '2026-12-20T21:40:00', state: 'approved', post: 4, text: 'Fotoğraflar çok güzel. Konuk yazı kabul ediyor musunuz?' },
+    { id: 4, author: 'Cheap Flights', date: '2026-12-21T03:14:00', state: 'spam', post: 2, text: 'En ucuz bilet, hemen tıkla!!!' },
+  ],
+  users: [
+    { id: 1, name: 'Deniz Aksoy', email: 'deniz@rotadefteri.example', role: 'admin' },
+    { id: 2, name: 'Ada Kaya', email: 'ada@rotadefteri.example', role: 'editor' },
+    { id: 3, name: 'Ege Tuna', email: 'ege@rotadefteri.example', role: 'author' },
+  ],
+  menu: [
+    { id: 'home', label: 'Ana sayfa', type: 'Özel bağlantı', url: '/', depth: 0 },
+    { id: 'travel', label: 'Gezi rehberleri', type: 'Kategori', url: '/category/gezi-rehberleri', depth: 0 },
+    { id: 'photo', label: 'Fotoğraf', type: 'Kategori', url: '/category/fotograf', depth: 1 },
+    { id: 'about', label: 'Hakkımızda', type: 'Sayfa', url: '/hakkimizda', depth: 0 },
+  ],
   items: [
     {
       id: 1,
@@ -82,6 +99,23 @@ export const en = {
     { id: 1, src: 'images/kapadokya.jpg', alt: 'Sunrise in a Cappadocia valley' },
     { id: 2, src: 'images/goreme.jpg', alt: 'Hot air balloons over Göreme' },
     { id: 3, src: 'images/balonlar.jpg', alt: 'Yellow balloon in the sunlight' },
+  ],
+  comments: [
+    { id: 1, author: 'Ege Tuna', date: '2026-12-29T18:05:00', state: 'pending', post: 2, text: 'Which pier did you leave from? I am going next weekend.' },
+    { id: 2, author: 'Ada Kaya', date: '2026-12-18T09:12:00', state: 'approved', post: 2, text: 'I could almost smell the sea. Thank you.' },
+    { id: 3, author: 'Mira', date: '2026-12-20T21:40:00', state: 'approved', post: 4, text: 'I love the photos. Do you accept guest posts?' },
+    { id: 4, author: 'Cheap Flights', date: '2026-12-21T03:14:00', state: 'spam', post: 2, text: 'Best prices, click now!!!' },
+  ],
+  users: [
+    { id: 1, name: 'Deniz Aksoy', email: 'deniz@rotadefteri.example', role: 'admin' },
+    { id: 2, name: 'Ada Kaya', email: 'ada@rotadefteri.example', role: 'editor' },
+    { id: 3, name: 'Ege Tuna', email: 'ege@rotadefteri.example', role: 'author' },
+  ],
+  menu: [
+    { id: 'home', label: 'Home', type: 'Custom Link', url: '/', depth: 0 },
+    { id: 'travel', label: 'Travel guides', type: 'Category', url: '/category/travel-guides', depth: 0 },
+    { id: 'photo', label: 'Photography', type: 'Category', url: '/category/photography', depth: 1 },
+    { id: 'about', label: 'About us', type: 'Page', url: '/about-us', depth: 0 },
   ],
   items: [
     {

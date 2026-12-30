@@ -11,7 +11,8 @@ export function useStore(lang) {
   const toast = useToast();
   const [db, setDb] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(key)) || seeds[lang];
+      // Data saved by an older version may lack newer lists.
+      return { ...seeds[lang], ...JSON.parse(localStorage.getItem(key)) };
     } catch {
       return seeds[lang];
     }
