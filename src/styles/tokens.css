@@ -1,0 +1,180 @@
+/* Values come from WordPress 6.9 (common.css, forms.css, buttons.css). Override any of them on .cl. */
+.cl {
+  --cl-accent: #2271b1;
+  --cl-accent-hover: #135e96;
+  --cl-accent-dark: #0a4b78;
+  --cl-focus: #2271b1;
+  --cl-on-accent: #fff;
+
+  --cl-heading: #1d2327;
+  --cl-text: #3c434a;
+  --cl-muted: #646970;
+  --cl-icon-color: #8c8f94;
+  --cl-line: #c3c4c7;
+  --cl-line-soft: #dcdcde;
+  --cl-field-line: #8c8f94;
+  --cl-page: #f0f0f1;
+  --cl-surface: #fff;
+  --cl-alt: #f6f7f7;
+
+  --cl-danger: #b32d2e;
+  --cl-danger-bright: #d63638;
+  --cl-success: #00a32a;
+  --cl-warning: #dba617;
+  --cl-info: #72aee6;
+
+  --cl-menu: #1d2327;
+  --cl-menu-text: #f0f0f1;
+  --cl-menu-icon: #a7aaad;
+  --cl-menu-hover: #101517;
+  --cl-menu-hover-text: #72aee6;
+  --cl-menu-active: #2271b1;
+  --cl-menu-active-text: #fff;
+  --cl-submenu: #2c3338;
+  --cl-submenu-text: #c3c4c7;
+  --cl-submenu-active: #fff;
+  --cl-bubble: #d63638;
+  --cl-bubble-text: #fff;
+
+  --cl-bar-height: 32px;
+  --cl-rail: 160px;
+  --cl-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
+  --cl-float-shadow: 0 3px 5px rgb(0 0 0 / 0.2);
+  --cl-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+  --cl-mono: Consolas, Monaco, monospace;
+  --cl-serif: Georgia, 'Times New Roman', serif;
+}
+
+/* The classic schemes. Hues follow WordPress; some are darkened until text reaches 4.5:1. */
+.cl[data-scheme='light'] {
+  --cl-accent: #007190;
+  --cl-accent-hover: #006380;
+  --cl-accent-dark: #004c63;
+  --cl-focus: #007190;
+  --cl-menu: #e5e5e5;
+  --cl-menu-text: #333;
+  --cl-menu-icon: #6b6b6b;
+  --cl-menu-hover: #fff;
+  --cl-menu-hover-text: #006380;
+  --cl-menu-active: #646970;
+  --cl-submenu: #fff;
+  --cl-submenu-text: #50575e;
+  --cl-submenu-active: #1d2327;
+  --cl-bubble: #c25405;
+}
+.cl[data-scheme='modern'] {
+  --cl-accent: #3858e9;
+  --cl-accent-hover: #2145e6;
+  --cl-accent-dark: #183ad6;
+  --cl-focus: #3858e9;
+  --cl-menu: #1e1e1e;
+  --cl-menu-hover: #0c0c0c;
+  --cl-menu-hover-text: #9fb1ff;
+  --cl-menu-active: #3858e9;
+  --cl-submenu: #0c0c0c;
+}
+.cl[data-scheme='blue'] {
+  --cl-accent: #096484;
+  --cl-accent-hover: #07526c;
+  --cl-accent-dark: #064054;
+  --cl-focus: #096484;
+  --cl-menu: #096484;
+  --cl-menu-text: #fff;
+  --cl-menu-icon: #c4e3ee;
+  --cl-menu-hover: #07526c;
+  --cl-menu-hover-text: #fff;
+  --cl-menu-active: #74b6ce;
+  --cl-menu-active-text: #052c3a;
+  --cl-submenu: #064b63;
+  --cl-submenu-text: #d5e8ef;
+  --cl-bubble: #e1a948;
+  --cl-bubble-text: #2b1d02;
+}
+.cl[data-scheme='coffee'] {
+  --cl-accent: #86633f;
+  --cl-accent-hover: #6e5033;
+  --cl-accent-dark: #553d27;
+  --cl-focus: #86633f;
+  --cl-menu: #59524c;
+  --cl-menu-text: #fff;
+  --cl-menu-icon: #d3cdc7;
+  --cl-menu-hover: #46403c;
+  --cl-menu-hover-text: #e6c9b1;
+  --cl-menu-active: #c7a589;
+  --cl-menu-active-text: #2b2622;
+  --cl-submenu: #46403c;
+  --cl-submenu-text: #d6d1cc;
+  --cl-bubble: #9ea476;
+  --cl-bubble-text: #23250f;
+}
+.cl[data-scheme='ectoplasm'] {
+  --cl-accent: #523f6d;
+  --cl-accent-hover: #413256;
+  --cl-accent-dark: #302540;
+  --cl-focus: #523f6d;
+  --cl-menu: #523f6d;
+  --cl-menu-text: #fff;
+  --cl-menu-icon: #d5cde0;
+  --cl-menu-hover: #413256;
+  --cl-menu-hover-text: #c0d36a;
+  --cl-menu-active: #a3b745;
+  --cl-menu-active-text: #222a05;
+  --cl-submenu: #413256;
+  --cl-submenu-text: #d5cde0;
+  --cl-bubble: #d46f15;
+  --cl-bubble-text: #1f0f00;
+}
+.cl[data-scheme='midnight'] {
+  --cl-accent: #35707f;
+  --cl-accent-hover: #2a5a66;
+  --cl-accent-dark: #1f444d;
+  --cl-focus: #35707f;
+  --cl-menu: #363b3f;
+  --cl-menu-text: #fff;
+  --cl-menu-hover: #25282b;
+  --cl-menu-hover-text: #8cc3d3;
+  --cl-menu-active: #d03c32;
+  --cl-submenu: #25282b;
+  --cl-bubble: #69a8bb;
+  --cl-bubble-text: #0a2027;
+}
+.cl[data-scheme='ocean'] {
+  --cl-accent: #44705f;
+  --cl-accent-hover: #365a4c;
+  --cl-accent-dark: #284439;
+  --cl-focus: #44705f;
+  --cl-menu: #566e76;
+  --cl-menu-text: #fff;
+  --cl-menu-icon: #dbe4e7;
+  --cl-menu-hover: #475c63;
+  --cl-menu-hover-text: #c3dcc5;
+  --cl-menu-active: #9ebaa0;
+  --cl-menu-active-text: #1f2b20;
+  --cl-submenu: #475c63;
+  --cl-submenu-text: #dbe4e7;
+  --cl-bubble: #d8c9ad;
+  --cl-bubble-text: #2c2619;
+}
+.cl[data-scheme='sunrise'] {
+  --cl-accent: #a34f14;
+  --cl-accent-hover: #864010;
+  --cl-accent-dark: #69310b;
+  --cl-focus: #a34f14;
+  --cl-menu: #b43c38;
+  --cl-menu-text: #fff;
+  --cl-menu-icon: #f6d3d1;
+  --cl-menu-hover: #9c2f2b;
+  --cl-menu-hover-text: #fbd9a8;
+  --cl-menu-active: #dd823b;
+  --cl-menu-active-text: #2d1504;
+  --cl-submenu: #9c2f2b;
+  --cl-submenu-text: #f8dedd;
+  --cl-bubble: #ccaf0b;
+  --cl-bubble-text: #2a2300;
+}
+@media (max-width: 850px) {
+  .cl {
+    --cl-bar-height: 46px;
+    --cl-rail: 220px;
+  }
+}

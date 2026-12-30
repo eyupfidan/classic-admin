@@ -1,0 +1,435 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  AdminBar,
+  AdminBarItem,
+  AdminMenu,
+  AdminShell,
+  Article,
+  Button,
+  Card,
+  CardGrid,
+  EmptyState,
+  Field,
+  FileDrop,
+  FilterLinks,
+  formatDate,
+  GlanceList,
+  ListTable,
+  MediaGrid,
+  Modal,
+  PageHeader,
+  SchemePicker,
+  SearchBox,
+  SettingsTable,
+  slugify,
+  TextInput,
+  useConfirm,
+  useStrings,
+  useToast,
+} from '../../src/index.js';
+import { useL, useLang } from '../i18n.js';
+import { Preferences } from '../Preferences.jsx';
+import { Editor } from './Editor.jsx';
+import { readImage, useStore } from './store.js';
+
+const uniq = (list) => [...new Set(list)];
+
+function Dashboard({ db, go }) {
+  const L = useL();
+  const t = useStrings();
+  const live = db.items.filter((i) => i.state !== 'trash');
+  const posts = live.filter((i) => i.type === 'post').length;
+  const pages = live.length - posts;
+  const media = db.media.length;
+  return (
+    <CardGrid>
+      <Card title={L('At a Glance', 'Bir bakışta')}>
+        <GlanceList
+          items={[
+            { icon: 'admin-post', label: L(`${posts} ${posts === 1 ? 'Post' : 'Posts'}`, `${posts} yazı`), onClick: () => go('posts') },
+            { icon: 'admin-page', label: L(`${pages} ${pages === 1 ? 'Page' : 'Pages'}`, `${pages} sayfa`), onClick: () => go('pages') },
+            { icon: 'admin-media', label: L(`${media} ${media === 1 ? 'Image' : 'Images'}`, `${media} görsel`), onClick: () => go('media') },
+          ]}
+        />
+        <Button variant="primary" style={{ marginTop: 16 }} onClick={() => go('new')}>
+          {L('Add New Post', 'Yeni yazı ekle')}
+        </Button>
+      </Card>
+      <Card title={L('Recently Edited', 'Son düzenlenenler')}>
+        {live.slice(0, 5).map((i) => (
+          <p key={i.id} style={{ marginBottom: 10 }}>
+            <Button variant="link" onClick={() => go(`edit/${i.id}`)}>
+              {i.title}
+            </Button>{' '}
+            · {t.statuses[i.state]}
+          </p>
+        ))}
+        {!live.length && t.noItems}
+      </Card>
+    </CardGrid>
+  );
+}
+
+function List({ db, type, go, change, onPreview }) {
+  const L = useL();
+  const lang = useLang();
+  const t = useStrings();
+  const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  const items = db.items.filter((i) => i.type === type);
+  const matches = (item, f) => (f === 'all' ? item.state !== 'trash' : item.state === f);
+  const count = (f) => items.filter((i) => matches(i, f)).length;
+  const rows = items.filter((i) => matches(i, filter) && slugify(i.title, lang).includes(slugify(query, lang)));
+  const trash = filter === 'trash';
+  return (
+    <>
+      <div className="panel-tools">
+        <FilterLinks
+          value={filter}
+          onChange={setFilter}
+          items={[
+            { id: 'all', label: L('All', 'Tümü'), count: count('all') },
+            { id: 'published', label: L('Published', 'Yayımlanmış'), count: count('published') },
+            { id: 'draft', label: L('Drafts', 'Taslak'), count: count('draft') },
+            { id: 'trash', label: L('Trash', 'Çöp'), count: count('trash') },
+          ]}
+        />
+        <SearchBox onSearch={setQuery} />
+      </div>
+      <ListTable
+        key={filter}
+        label={type === 'post' ? L('Posts', 'Yazılar') : L('Pages', 'Sayfalar')}
+        rows={rows}
+        pageSize={10}
+        columns={[
+          {
+            key: 'title',
+            label: L('Title', 'Başlık'),
+            width: '45%',
+            sortable: true,
+            render: (i) =>
+              trash ? (
+                <strong className="cl-row-title">{i.title}</strong>
+              ) : (
+                <Button variant="link" className="cl-row-title" onClick={() => go(`edit/${i.id}`)}>
+                  {i.title}
+                </Button>
+              ),
+          },
+          { key: 'author', label: L('Author', 'Yazar'), render: () => db.author },
+          { key: 'state', label: L('Status', 'Durum'), render: (i) => t.statuses[i.state] },
+          { key: 'date', label: L('Date', 'Tarih'), sortable: true, render: (i) => formatDate(i.date, lang) },
+        ]}
+        rowActions={(i) =>
+          trash
+            ? [
+                { label: L('Restore', 'Geri yükle'), onClick: () => change([i.id], 'restore') },
+                { label: L('Delete Permanently', 'Kalıcı olarak sil'), danger: true, onClick: () => change([i.id], 'delete') },
+              ]
+            : [
+                { label: t.edit, onClick: () => go(`edit/${i.id}`) },
+                { label: t.preview, onClick: () => onPreview(i) },
+                { label: L('Trash', 'Çöpe taşı'), danger: true, onClick: () => change([i.id], 'trash') },
+              ]
+        }
+        bulkActions={
+          trash
+            ? [
+                { value: 'restore', label: L('Restore', 'Geri yükle') },
+                { value: 'delete', label: L('Delete permanently', 'Kalıcı olarak sil') },
+              ]
+            : [{ value: 'trash', label: t.moveToTrash }]
+        }
+        onBulkAction={(op, ids) => change(ids, op)}
+      />
+    </>
+  );
+}
+
+function Terms({ db, save, view }) {
+  const L = useL();
+  const confirm = useConfirm();
+  const [name, setName] = useState('');
+  const category = view === 'categories';
+  const key = category ? 'cats' : 'tags';
+  const remove = async (term) => {
+    const yes = await confirm({
+      title: L(`Delete “${term}”?`, `“${term}” silinsin mi?`),
+      text: L('It will be removed from all posts.', 'Tüm yazılardan kaldırılır.'),
+      confirmLabel: L('Delete', 'Sil'),
+      danger: true,
+    });
+    if (!yes) return;
+    save({
+      ...db,
+      [view]: db[view].filter((v) => v !== term),
+      items: db.items.map((i) => {
+        const left = i[key].filter((v) => v !== term);
+        return { ...i, [key]: category && i.type === 'post' && !left.length ? [db.defaultCategory] : left };
+      }),
+    });
+  };
+  return (
+    <CardGrid>
+      <Card title={category ? L('Add New Category', 'Yeni kategori ekle') : L('Add New Tag', 'Yeni etiket ekle')}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim() && save({ ...db, [view]: uniq([...db[view], name.trim()]) })) setName('');
+          }}
+        >
+          <Field label={L('Name', 'Ad')} required>
+            <TextInput width="full" maxLength={60} value={name} onChange={setName} />
+          </Field>
+          <Button type="submit" variant="primary" style={{ marginTop: 12 }}>
+            {L('Add', 'Ekle')}
+          </Button>
+        </form>
+      </Card>
+      <ListTable
+        label={category ? L('Categories', 'Kategoriler') : L('Tags', 'Etiketler')}
+        rowKey="name"
+        rows={db[view].map((term) => ({ name: term, count: db.items.filter((i) => i.state !== 'trash' && i[key].includes(term)).length }))}
+        columns={[
+          { key: 'name', label: L('Name', 'Ad'), sortable: true },
+          { key: 'count', label: L('Posts', 'Yazı sayısı'), sortable: true, align: 'end' },
+        ]}
+        rowActions={(row) =>
+          category && row.name === db.defaultCategory ? [] : [{ label: L('Delete', 'Sil'), danger: true, onClick: () => remove(row.name) }]
+        }
+      />
+    </CardGrid>
+  );
+}
+
+function Media({ db, save, uploading, setUploading }) {
+  const [shown, setShown] = useState(null);
+  return (
+    <>
+      {uploading && (
+        <FileDrop
+          style={{ marginBottom: 16 }}
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          maxSize={750_000}
+          onFiles={async (files) => {
+            const added = await Promise.all(files.map(readImage));
+            if (save({ ...db, media: [...db.media, ...added] })) setUploading(false);
+          }}
+        />
+      )}
+      <MediaGrid items={db.media} onOpen={setShown} />
+      <Modal open={Boolean(shown)} onClose={() => setShown(null)} title={shown?.alt}>
+        <img src={shown?.src} alt={shown?.alt} style={{ display: 'block', width: '100%' }} />
+      </Modal>
+    </>
+  );
+}
+
+function Settings({ db, save, scheme, setScheme }) {
+  const L = useL();
+  const toast = useToast();
+  const [form, setForm] = useState({ site: db.site, domain: db.domain, author: db.author });
+  const [errors, setErrors] = useState({});
+  const field = (key) => ({ value: form[key], onChange: (value) => setForm({ ...form, [key]: value }) });
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]));
+        const found = {};
+        for (const key in data) if (!data[key]) found[key] = L('Fill in this field.', 'Bu alanı doldurun.');
+        if (data.domain && !/^[a-z0-9.-]+$/i.test(data.domain)) {
+          found.domain = L('Use letters, digits, dots and hyphens.', 'Harf, rakam, nokta ve tire kullanın.');
+        }
+        setErrors(found);
+        if (!Object.keys(found).length && save({ ...db, ...data })) toast(L('Settings saved.', 'Ayarlar kaydedildi.'), { type: 'success' });
+      }}
+    >
+      <SettingsTable>
+        <Field label={L('Site Title', 'Site başlığı')} required error={errors.site}>
+          <TextInput maxLength={42} {...field('site')} />
+        </Field>
+        <Field label={L('Domain', 'Alan adı')} required error={errors.domain}>
+          <TextInput prefix="https://" {...field('domain')} />
+        </Field>
+        <Field label={L('Author name', 'Yazar adı')} required error={errors.author}>
+          <TextInput maxLength={50} {...field('author')} />
+        </Field>
+        <Field group label={L('Color scheme', 'Renk düzeni')} help={L('Applies right away.', 'Hemen uygulanır.')}>
+          <SchemePicker value={scheme} onChange={setScheme} />
+        </Field>
+      </SettingsTable>
+      <Button type="submit" variant="primary" style={{ marginTop: 14 }}>
+        {L('Save Changes', 'Değişiklikleri kaydet')}
+      </Button>
+    </form>
+  );
+}
+
+/** The original index.html, rebuilt with the library. */
+export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme }) {
+  const L = useL();
+  const t = useStrings();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [db, save] = useStore(lang);
+  const [preview, setPreview] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const first = useRef(db.items.find((i) => i.state !== 'trash'));
+  // Like the original, the panel starts in the editor.
+  const view = path[0] || (first.current ? 'edit' : 'posts');
+  const item = view === 'edit' ? db.items.find((i) => i.id === Number(path[1] ?? first.current?.id)) : null;
+  const isPage = view === 'new-page' || item?.type === 'page';
+
+  const names = {
+    home: L('Dashboard', 'Başlangıç'),
+    posts: L('Posts', 'Yazılar'),
+    pages: L('Pages', 'Sayfalar'),
+    categories: L('Categories', 'Kategoriler'),
+    tags: L('Tags', 'Etiketler'),
+    media: L('Media Library', 'Ortam kütüphanesi'),
+    settings: L('General Settings', 'Genel ayarlar'),
+    edit: isPage ? L('Edit Page', 'Sayfayı düzenle') : L('Edit Post', 'Yazıyı düzenle'),
+    new: L('Add New Post', 'Yeni yazı ekle'),
+    'new-page': L('Add New Page', 'Yeni sayfa ekle'),
+  };
+  useEffect(() => {
+    document.title = `${names[view] ?? ''} ‹ ${db.site}`;
+  }, [view, db.site, isPage]);
+
+  const change = async (ids, op) => {
+    if (op === 'delete') {
+      const yes = await confirm({
+        title: L('Delete permanently?', 'Kalıcı olarak silinsin mi?'),
+        text: L('This cannot be undone.', 'Bu işlem geri alınamaz.'),
+        confirmLabel: L('Delete', 'Sil'),
+        danger: true,
+      });
+      if (!yes) return;
+    }
+    const before = db;
+    const items =
+      op === 'delete'
+        ? db.items.filter((i) => !ids.includes(i.id))
+        : db.items.map((i) => {
+            if (!ids.includes(i.id)) return i;
+            return op === 'trash' ? { ...i, previous: i.state, state: 'trash' } : { ...i, state: i.previous || 'draft' };
+          });
+    if (!save({ ...db, items })) return;
+    const text = {
+      delete: L('Deleted.', 'Kayıt silindi.'),
+      trash: L('Moved to Trash.', 'Çöpe taşındı.'),
+      restore: L('Restored.', 'Geri yüklendi.'),
+    }[op];
+    toast(text, op === 'trash' ? { action: { label: L('Undo', 'Geri al'), onClick: () => save(before) } } : undefined);
+  };
+
+  const editing = ['edit', 'new', 'new-page'].includes(view);
+  const current = view === 'edit' ? (isPage ? 'pages' : 'posts') : view;
+  let body;
+  if (view === 'edit' && !item) {
+    body = (
+      <EmptyState title={L('Entry not found', 'Kayıt bulunamadı')} action={<Button onClick={() => go('posts')}>{names.posts}</Button>} />
+    );
+  } else if (editing) {
+    body = (
+      <Editor
+        key={`${view}-${item?.id ?? ''}`}
+        db={db}
+        save={save}
+        item={item}
+        type={isPage ? 'page' : 'post'}
+        go={go}
+        dirty={dirty}
+        onTrash={(entry) => {
+          change([entry.id], 'trash');
+          go(entry.type === 'page' ? 'pages' : 'posts');
+        }}
+      />
+    );
+  } else {
+    const action = {
+      posts: [names.new, () => go('new')],
+      pages: [names['new-page'], () => go('new-page')],
+      media: [L('Add New File', 'Dosya yükle'), () => setUploading(!uploading)],
+    }[view];
+    body = (
+      <>
+        <PageHeader title={names[view] ?? names.posts} actions={action && <Button onClick={action[1]}>{action[0]}</Button>} />
+        {view === 'home' && <Dashboard db={db} go={go} />}
+        {view === 'posts' && <List key="posts" type="post" {...{ db, go, change }} onPreview={setPreview} />}
+        {view === 'pages' && <List key="pages" type="page" {...{ db, go, change }} onPreview={setPreview} />}
+        {(view === 'categories' || view === 'tags') && <Terms key={view} {...{ db, save, view }} />}
+        {view === 'media' && <Media {...{ db, save, uploading, setUploading }} />}
+        {view === 'settings' && <Settings {...{ db, save, scheme, setScheme }} />}
+      </>
+    );
+  }
+
+  return (
+    <AdminShell
+      footer={L('Local demo · Data is stored in this browser.', 'Yerel demo · Veriler bu tarayıcıda saklanır.')}
+      bar={
+        <AdminBar
+          end={
+            <>
+              <Preferences {...{ lang, setLang, scheme, setScheme }} />
+              <AdminBarItem compact avatar={{ name: db.author }} aria-label={db.author} onClick={() => go('settings')}>
+                {L('Howdy', 'Merhaba')}, {db.author}
+              </AdminBarItem>
+            </>
+          }
+        >
+          <AdminBarItem icon="arrow-left-alt" compact aria-label={L('Classic Admin', 'Klasik Admin')} onClick={exit}>
+            {L('Classic Admin', 'Klasik Admin')}
+          </AdminBarItem>
+          <AdminBarItem icon="admin-home" onClick={() => go('home')}>
+            {db.site}
+          </AdminBarItem>
+          <AdminBarItem icon="plus" compact aria-label={names.new} onClick={() => go('new')}>
+            {L('New', 'Yeni')}
+          </AdminBarItem>
+        </AdminBar>
+      }
+      menu={
+        <AdminMenu
+          current={current}
+          onNavigate={go}
+          items={[
+            { id: 'home', label: names.home, icon: 'dashboard' },
+            { type: 'separator' },
+            {
+              id: 'posts',
+              label: names.posts,
+              icon: 'admin-post',
+              children: [
+                { id: 'posts', label: L('All Posts', 'Tüm yazılar') },
+                { id: 'new', label: names.new },
+                { id: 'categories', label: names.categories },
+                { id: 'tags', label: names.tags },
+              ],
+            },
+            { id: 'media', label: L('Media', 'Ortam'), icon: 'admin-media' },
+            {
+              id: 'pages',
+              label: names.pages,
+              icon: 'admin-page',
+              children: [
+                { id: 'pages', label: L('All Pages', 'Tüm sayfalar') },
+                { id: 'new-page', label: names['new-page'] },
+              ],
+            },
+            { type: 'separator' },
+            { id: 'settings', label: L('Settings', 'Ayarlar'), icon: 'admin-settings' },
+          ]}
+        />
+      }
+    >
+      {body}
+      <Modal open={Boolean(preview)} onClose={() => setPreview(null)} title={t.preview}>
+        {preview && <Article title={preview.title} html={preview.body} />}
+      </Modal>
+    </AdminShell>
+  );
+}

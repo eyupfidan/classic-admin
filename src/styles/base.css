@@ -1,0 +1,251 @@
+@font-face {
+  font-family: 'Classic Dashicons';
+  src: url('../fonts/dashicons.woff2') format('woff2');
+  font-display: block;
+}
+
+.cl {
+  background: var(--cl-page);
+  color: var(--cl-text);
+  font: 13px/1.5 var(--cl-font);
+  -webkit-text-size-adjust: 100%;
+}
+.cl,
+.cl *,
+.cl *::before,
+.cl *::after {
+  box-sizing: border-box;
+}
+.cl [hidden] {
+  display: none !important;
+}
+.cl button,
+.cl input,
+.cl select,
+.cl textarea {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.cl button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+  cursor: pointer;
+}
+.cl button:disabled {
+  cursor: default;
+}
+.cl :where(button, a, [tabindex], pre):focus-visible {
+  outline: 2px solid var(--cl-focus);
+  outline-offset: 1px;
+}
+.cl :where(h1, h2, h3, p, ul, ol, dl) {
+  margin: 0;
+}
+.cl :where(h1, h2, h3) {
+  color: var(--cl-heading);
+}
+.cl :where(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+.cl img {
+  max-width: 100%;
+}
+
+.cl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cl-muted {
+  color: var(--cl-muted);
+}
+.cl-help {
+  color: var(--cl-muted);
+  font-size: 12px;
+}
+.cl-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cl-icon {
+  display: inline-flex;
+  flex: none;
+  width: var(--cl-icon-size, 20px);
+  height: var(--cl-icon-size, 20px);
+  font: 400 var(--cl-icon-size, 20px) / 1 'Classic Dashicons';
+  text-align: center;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.cl-icon::before {
+  content: attr(data-glyph);
+}
+
+.cl-badge {
+  display: inline-block;
+  padding: 0 7px;
+  border: 1px solid var(--cl-line);
+  border-radius: 3px;
+  background: var(--cl-alt);
+  color: #50575e;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cl-badge.is-info {
+  border-color: #72aee6;
+  background: #f0f6fc;
+  color: #0a4b78;
+}
+.cl-badge.is-success {
+  border-color: #68de7c;
+  background: #edfaef;
+  color: #005c12;
+}
+.cl-badge.is-warning {
+  border-color: #f0c33c;
+  background: #fcf9e8;
+  color: #614200;
+}
+.cl-badge.is-error {
+  border-color: #ff8085;
+  background: #fcf0f1;
+  color: #8a2424;
+}
+.cl-count {
+  display: inline-block;
+  min-width: 18px;
+  height: 18px;
+  margin-inline-start: 5px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--cl-bubble);
+  color: var(--cl-bubble-text);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+  vertical-align: middle;
+}
+.cl-avatar {
+  display: inline-block;
+  flex: none;
+  background: #58758c;
+  color: #fff;
+  line-height: 1;
+  object-fit: cover;
+  place-content: center;
+  text-align: center;
+}
+span.cl-avatar {
+  display: inline-grid;
+}
+.cl-kbd {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--cl-line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--cl-alt);
+  color: var(--cl-heading);
+  font: 12px/19px var(--cl-font);
+}
+
+/* The WordPress spinner: a gray disc whose hole travels around the edge. */
+.cl-spinner {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+  background: #8c8f94;
+  vertical-align: middle;
+  animation: cl-spin 0.8s linear infinite;
+}
+.cl-spinner::before {
+  content: '';
+  position: absolute;
+  top: 16%;
+  left: 38%;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: #fff;
+}
+.cl-progress-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+.cl-progress-track {
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid var(--cl-line);
+  background: var(--cl-surface);
+}
+.cl-progress-fill {
+  height: 100%;
+  background: var(--cl-accent);
+  transition: width 0.25s;
+}
+.cl-progress-fill.is-unknown {
+  width: 30%;
+  animation: cl-slide 1.4s ease-in-out infinite;
+}
+.cl-skeleton {
+  display: flex;
+  gap: 14px;
+  animation: cl-pulse 1.4s ease-in-out infinite;
+}
+.cl-skeleton-media {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  background: var(--cl-line-soft);
+}
+.cl-skeleton-lines {
+  flex: 1;
+}
+.cl-skeleton-lines > div {
+  height: 12px;
+  margin: 4px 0 12px;
+  background: var(--cl-line-soft);
+}
+@keyframes cl-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes cl-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(334%);
+  }
+}
+@keyframes cl-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-spinner,
+  .cl-progress-fill.is-unknown {
+    animation-duration: 3s;
+  }
+  .cl-skeleton {
+    animation: none;
+  }
+}

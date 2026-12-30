@@ -1,0 +1,270 @@
+<p align="center">
+  <img src="docs/images/hero-tr.webp" alt="Klasik Admin: herkesin bildiği panelle kendi CMS'inizi kurun" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-2271b1?logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/JavaScript-ES_%2B_CommonJS-2271b1?logo=javascript&logoColor=white" alt="Düz JavaScript">
+  <img src="https://img.shields.io/badge/dil-EN_|_TR_|_sizinki-2271b1" alt="İngilizce, Türkçe ve kendi dilleriniz">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--2.0--or--later-1d2327" alt="Lisans: GPL-2.0-or-later"></a>
+</p>
+
+<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Canlı demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Örnek panel</b></a></p>
+
+<p align="center"><a href="README.md">English</a> · Türkçe</p>
+
+**WordPress'i bırakıyorsunuz ama ekip panelini mi seviyor?** Klasik Admin o paneli React bileşenleri olarak verir; kendi CMS'inizin önüne koyarsınız. Koyu yan menü, yazı listeleri, yayımla kutusu ve klasik editör herkesin alıştığı yerdedir. Kimse yeni bir panel öğrenmek zorunda kalmaz.
+
+Kimler için:
+
+- WordPress'ten gelen müşterilere özel veya headless CMS yapan geliştiriciler
+- içeriğini başka bir altyapıya taşıyan ama yazma düzenini korumak isteyen ekipler
+- blok editör yerine klasik editörü sevenler
+
+Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yetkiler ve yayın sizin sunucunuzda kalır; dil ve API serbesttir. WordPress veya PHP gerekmez.
+
+## Neler var
+
+- Başlangıç için **eksiksiz bir örnek panel**: yazılar, sayfalar, kategoriler, etiketler, ortam, ayarlar, çöp ve ön izleme
+- **79 bileşen**: düğmeden, TinyMCE gerektirmeyen tam bir yazı editörüne kadar
+- **9 renk düzeni**: WordPress profil ekranındakiler
+- **Varsayılan İngilizce**, Türkçe hazır, diğer diller tek bir nesneyle; sağdan sola düzen de var
+- **Klavye ve ekran okuyucu desteği**: menü, pencere, sekme, ağaç ve tablolarda
+- **Tek bağımlılık** (DOMPurify); sıkıştırılmış 37 KB JavaScript ve tüm simgelerle 39 KB CSS
+
+## WordPress ekranından bileşene
+
+| WordPress ekranı | Kullanacağınız bileşenler |
+| --- | --- |
+| Üst çubuk ve menü | `AdminShell`, `AdminBar`, `AdminMenu` |
+| Başlangıç | `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
+| Tüm yazılar, sayfalar, kullanıcılar | `ListTable`, `FilterLinks`, `SearchBox` |
+| Yazıyı düzenle | `EditorLayout`, `TitleInput`, `Permalink`, `ClassicEditor`, `PublishBox`, `CategoryBox`, `TagInput`, `FeaturedImage` |
+| Ortam kütüphanesi | `MediaGrid`, `MediaPicker`, `FileDrop` |
+| Yorumlar | `CommentItem`, `RowActions` |
+| Menüler | `SortableList` |
+| Temalar ve eklentiler | `ThemeCard`, `ExtensionCard` |
+| Ayarlar ve profil | `SettingsTable`, `Field`, `SchemePicker` |
+
+## Bileşenler
+
+![Editör, bildirimler, liste tablosu, yayımla kutusu, renk seçici, takvim, menüler ve kartlar](docs/images/components.webp)
+
+| Grup | Bileşenler |
+| --- | --- |
+| Temel | Button, ButtonGroup, SplitButton, Icon, Badge, CountBubble, Avatar, Kbd, Spinner, ProgressBar, Skeleton |
+| Formlar | Field, SettingsTable, TextInput, Textarea, Select, Checkbox, CheckboxGroup, RadioGroup, Switch, NumberInput, Slider, PasswordInput, SearchBox, Combobox, TagInput, DateInput, Calendar, ColorPicker, FileDrop, SchemePicker |
+| Yerleşim | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
+| Gezinme | Tabs, FilterLinks, Pagination, Breadcrumbs, Stepper, Accordion, DropdownMenu, CommandPalette |
+| Veri | ListTable, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
+| Geri bildirim | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, EmptyState, `useToast()`, `useConfirm()` |
+| Yazı | ClassicEditor, TitleInput, Permalink, PublishBox, CategoryBox, FeaturedImage, MediaGrid, MediaPicker, Article |
+
+[Canlı vitrinde](https://eyupfidan.github.io/classic-admin/) her birinin örneği, kodu ve özellikleri, 349 simgenin tamamı ve çalışan bir [örnek panel](https://eyupfidan.github.io/classic-admin/#/panel) var. Kendi bilgisayarınızda çalıştırmak için:
+
+```sh
+npm install
+npm run dev
+```
+
+## Kurulum
+
+React 19 gerekir. Klasik Admin henüz npm'de değil; bu depodan paketleyip çıkan dosyayı kurun:
+
+```sh
+git clone https://github.com/eyupfidan/classic-admin.git
+cd classic-admin
+npm install
+npm pack
+
+# kendi uygulamanızda
+npm install ../classic-admin/classic-admin-0.1.0.tgz
+```
+
+```jsx
+import { ClassicProvider, Button, useToast } from 'classic-admin';
+import 'classic-admin/style.css';
+
+function Kaydet() {
+  const toast = useToast();
+  return <Button variant="primary" onClick={() => toast('Kaydedildi.')}>Kaydet</Button>;
+}
+
+export default function App() {
+  return (
+    <ClassicProvider locale="tr">
+      <Kaydet />
+    </ClassicProvider>
+  );
+}
+```
+
+`ClassicProvider` stilleri, dili, renk düzenini, iletileri ve onay pencerelerini taşır. Uygulamanın en dışına bir kez koyun.
+
+Her yerde geçerli iki kural:
+
+- `onChange` önce olayı değil **değeri** verir: `<TextInput onChange={setTitle} />`.
+- Form denetimleri hem denetimli (`value`) hem denetimsiz (`defaultValue`) çalışır.
+
+## Kendi CMS panelinizi kurun
+
+Yazı listesi, editörü ve kendi API'nize kaydı olan küçük ama eksiksiz bir panel:
+
+```jsx
+import { useEffect, useState } from 'react';
+import {
+  AdminBar, AdminBarItem, AdminMenu, AdminShell, Button, ClassicEditor, ClassicProvider,
+  EditorLayout, ListTable, PageHeader, PublishBox, TitleInput, useToast,
+} from 'classic-admin';
+import 'classic-admin/style.css';
+
+const loadPosts = () => fetch('/api/posts').then((r) => r.json());
+const savePost = (post) =>
+  fetch('/api/posts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(post),
+  }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))));
+
+function Posts({ onEdit }) {
+  const [posts, setPosts] = useState([]);
+  useEffect(() => {
+    loadPosts().then(setPosts);
+  }, []);
+  return (
+    <>
+      <PageHeader title="Yazılar" actions={<Button onClick={() => onEdit(null)}>Yeni yazı ekle</Button>} />
+      <ListTable
+        rows={posts}
+        pageSize={20}
+        columns={[
+          { key: 'title', label: 'Başlık', sortable: true },
+          { key: 'status', label: 'Durum' },
+        ]}
+        rowActions={(post) => [{ label: 'Düzenle', onClick: () => onEdit(post) }]}
+      />
+    </>
+  );
+}
+
+function EditPost({ initial }) {
+  const toast = useToast();
+  const [post, setPost] = useState(initial ?? { title: '', body: '', status: 'draft' });
+  const save = async (status) => {
+    try {
+      setPost(await savePost({ ...post, status }));
+      toast('Kaydedildi.', { type: 'success' });
+    } catch {
+      toast('Kaydedilemedi. Yeniden deneyin.', { type: 'error' });
+    }
+  };
+  return (
+    <>
+      <PageHeader title={post.id ? 'Yazıyı düzenle' : 'Yeni yazı ekle'} />
+      <EditorLayout sidebar={<PublishBox status={post.status} onSave={save} />}>
+        <TitleInput value={post.title} onChange={(title) => setPost({ ...post, title })} />
+        <ClassicEditor value={post.body} onChange={(body) => setPost({ ...post, body })} />
+      </EditorLayout>
+    </>
+  );
+}
+
+export default function Admin() {
+  const [page, setPage] = useState('posts');
+  const [post, setPost] = useState(null);
+  const edit = (next) => {
+    setPost(next);
+    setPage('new');
+  };
+  return (
+    <ClassicProvider locale="tr">
+      <AdminShell
+        bar={<AdminBar><AdminBarItem icon="admin-home">Sitem</AdminBarItem></AdminBar>}
+        menu={
+          <AdminMenu
+            current={page}
+            onNavigate={(id) => (id === 'new' ? edit(null) : setPage(id))}
+            items={[
+              {
+                id: 'posts',
+                label: 'Yazılar',
+                icon: 'admin-post',
+                children: [{ id: 'posts', label: 'Tüm yazılar' }, { id: 'new', label: 'Yeni yazı ekle' }],
+              },
+            ]}
+          />
+        }
+      >
+        {page === 'posts' ? <Posts onEdit={edit} /> : <EditPost key={post?.id ?? 'new'} initial={post} />}
+      </AdminShell>
+    </ClassicProvider>
+  );
+}
+```
+
+Gerisi için [demo/panel](demo/panel) içindeki örnek panelden başlayın. Tüm okuma ve kaydetme tek dosyadadır: [store.js](demo/panel/store.js). Bu dosya tarayıcının depolamasını kullanır; yerine kendi API çağrılarınızı koyun.
+
+Canlıya geçmeden önce sunucunuz kimin giriş yaptığını, neye yetkisi olduğunu ve gönderilen HTML'i denetlemelidir.
+
+
+## Renk düzenleri
+
+![Dokuz renk düzeni: varsayılan, açık, modern, mavi, kahve, ektoplazma, gece yarısı, okyanus ve gün doğumu](docs/images/color-schemes.webp)
+
+```jsx
+<ClassicProvider scheme="midnight">
+```
+
+Kendi renkleriniz için [src/styles/tokens.css](src/styles/tokens.css) içindeki değişkenleri ezin:
+
+```css
+.cl {
+  --cl-accent: #7a1f5c;
+  --cl-accent-hover: #5f1748;
+}
+```
+
+## Diller
+
+```jsx
+<ClassicProvider locale="tr">
+```
+
+İstediğiniz dili ekleyin. Yazmadığınız metinler İngilizce kalır; tarih, sayı, sıralama ve büyük harf `code` değerine uyar. Sağdan sola yazılan diller için `dir: 'rtl'` verin.
+
+```jsx
+import { ClassicProvider, defineLocale } from 'classic-admin';
+
+const de = defineLocale({ code: 'de', publish: 'Veröffentlichen', saveDraft: 'Entwurf speichern' });
+
+<ClassicProvider locale={de}>
+```
+
+Tüm anahtarlar [src/locales/en.js](src/locales/en.js) dosyasındadır. Tek tek metin değiştirmek için `strings={{ publish: 'Yayına al' }}` kullanın.
+
+## Telefonda
+
+![Telefonda editör, menü ve liste tablosu](docs/images/mobile.webp)
+
+Menü yandan açılır, yan kutular editörün altına iner, tablo satırları tek tek açılır.
+
+## Bilmekte fayda var
+
+- ClassicEditor, DOMPurify ile temizlenmiş HTML verir. İçeriği sunucuda da denetleyin; tarayıcıdaki filtre tek başına güvenlik sınırı değildir.
+- ClassicEditor tarayıcının kendi düzenleme komutlarını kullanır. Geri al, girinti düğmelerini kapsamaz; yapıştırılan metin yabancı stillerini kaybeder.
+- Article yalnızca istemcide çizilir, çünkü HTML temizliği tarayıcı DOM'u ister.
+
+## Geliştirme
+
+```sh
+npm run dev             # canlı yenilenen vitrin
+npm test                # testler
+npm run build           # kütüphane, dist/ içine
+npm run build:showcase  # durağan vitrin, showcase/ içine; çift tıklayınca açılır
+```
+
+Dil ve bileşen eklemek için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın (İngilizce).
+
+## Lisans
+
+Stiller, renkler ve Dashicons WordPress'ten geldiği için [GPL-2.0-or-later](LICENSE). Kaynaklar ve fotoğraf atıfları [NOTICE.md](NOTICE.md) dosyasındadır. Klasik Admin bağımsız bir çalışmadır, resmî bir WordPress ürünü değildir.

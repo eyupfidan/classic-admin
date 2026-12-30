@@ -1,0 +1,89 @@
+{
+  "name": "classic-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build your own CMS with the classic WordPress admin people already know, as React components",
+  "keywords": [
+    "cms",
+    "headless-cms",
+    "cms-admin",
+    "wordpress-alternative",
+    "wordpress",
+    "wp-admin",
+    "wordpress-admin",
+    "classic-editor",
+    "admin-panel",
+    "admin-dashboard",
+    "admin-template",
+    "react",
+    "react-components",
+    "component-library",
+    "ui-library",
+    "ui-kit",
+    "design-system",
+    "dashicons",
+    "rich-text-editor",
+    "wysiwyg",
+    "data-table",
+    "accessibility",
+    "i18n",
+    "rtl",
+    "turkish",
+    "javascript"
+  ],
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://eyupfidan.github.io/classic-admin/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eyupfidan/classic-admin.git"
+  },
+  "bugs": "https://github.com/eyupfidan/classic-admin/issues",
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md",
+    "README.tr.md"
+  ],
+  "main": "./dist/classic-admin.cjs",
+  "module": "./dist/classic-admin.js",
+  "exports": {
+    ".": {
+      "import": "./dist/classic-admin.js",
+      "require": "./dist/classic-admin.cjs"
+    },
+    "./style.css": "./dist/classic-admin.css"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./src/index.js"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.demo.config.js",
+    "build": "vite build",
+    "build:showcase": "vite build --config vite.demo.config.js",
+    "test": "vitest run",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
