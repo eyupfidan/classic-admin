@@ -5,8 +5,27 @@ import {
   AdminBarItem,
   AdminMenu,
   AdminShell,
+  type Attachment,
+  AttachmentDetails,
+  AutosaveStatus,
+  type BoardLayout,
+  BoxBoard,
   Button,
   Checkbox,
+  CodeEditor,
+  Customizer,
+  galleryHTML,
+  GalleryPicker,
+  ImageEditor,
+  PostLockDialog,
+  QuickEdit,
+  RevisionCompare,
+  SiteHealth,
+  splitContent,
+  Tour,
+  useAutosave,
+  WidgetAreas,
+  type Widget,
   ClassicEditor,
   type ClassicEditorHandle,
   ClassicProvider,
@@ -105,6 +124,8 @@ export function App({ posts }: { posts: Post[] }) {
         <Modal open title="x" onClose={() => {}} footer={<Icon name={iconNames[0]} />} />
         <LoginScreen siteName="x" onLogin={async ({ username, remember }) => (remember ? username : undefined)} onForgotPassword={() => {}} />
 
+        <NewScreens posts={posts} />
+
         {/* @ts-expect-error wrong variant */}
         <Button variant="huge" />
         {/* @ts-expect-error onSave is required */}
@@ -117,5 +138,47 @@ export function App({ posts }: { posts: Post[] }) {
         <Modal open title="x" onClose={() => {}} huge />
       </AdminShell>
     </ClassicProvider>
+  );
+}
+
+function NewScreens({ posts }: { posts: Post[] }) {
+  const [layout, setLayout] = useState<BoardLayout>({ columns: [['a'], []] });
+  const [widgets, setWidgets] = useState<Record<string, Widget[]>>({});
+  const [file, setFile] = useState<Attachment | null>(null);
+  const [draft, setDraft] = useState({ title: '', body: '' });
+  const { status, savedAt, flush, reset } = useAutosave(draft, async (value) => value.title.trim(), { delay: 1000 });
+  const versions = [{ id: 1, date: '2026-01-01', author: 'Ada', title: 'a', body: 'b' }];
+  const teaser: string | null = splitContent(draft.body).teaser;
+  return (
+    <>
+      <AutosaveStatus status={status} savedAt={savedAt} onClick={() => flush().then((ok) => ok && reset(draft))} />
+      <ListTable
+        rows={posts}
+        columns={columns}
+        quickEdit={(post, close) => (
+          <QuickEdit onSave={async (data) => (data.get('title') ? close() : undefined)} onCancel={close}>
+            {post.title}
+          </QuickEdit>
+        )}
+        bulkEdit={(rows, close) => <QuickEdit title={`${rows[0]?.words}`} onSave={close} onCancel={close}>x</QuickEdit>}
+        rowTone={(post) => (post.status === 'draft' ? 'warning' : undefined)}
+        rowNotice={(post) => post.title}
+      />
+      <BoxBoard boxes={[{ id: 'a', title: 'A', content: teaser }]} layout={layout} onChange={setLayout} columns={3} />
+      <WidgetAreas available={[{ type: 'text', title: 'Text' }]} areas={[{ id: 'side', title: 'Side' }]} value={widgets} onChange={setWidgets} renderSettings={(widget, update) => <Button onClick={() => update({ title: 'x' })}>{widget.id}</Button>} />
+      <RevisionCompare revisions={versions} fields={[{ key: 'body', label: 'Body' }]} onRestore={(version) => setDraft({ title: version.title, body: version.body })} />
+      <CodeEditor language="css" value={draft.body} onChange={(body) => setDraft({ ...draft, body })} />
+      <ImageEditor src="a.jpg" onSave={(blob, size) => console.log(blob.size, size.width)} onCancel={() => {}} />
+      <GalleryPicker open onClose={() => {}} items={[{ id: 1, src: 'a.jpg' }]} onInsert={(items, count) => galleryHTML(items, count)} />
+      <AttachmentDetails item={file} onClose={() => setFile(null)} onChange={(patch) => setFile((old) => old && { ...old, ...patch })} />
+      <PostLockDialog open name="Ada" onBack={() => {}} />
+      <Tour open steps={[{ target: '#a', title: 'A', content: 'B', placement: 'right-start' }]} onClose={(finished) => finished === true} />
+      <Customizer title="x" sections={[{ id: 'a', title: 'A', content: 'b' }]} preview={<i />} onPublish={() => {}} onClose={() => {}} />
+      <SiteHealth checks={[{ id: 'a', title: 'A', state: 'good', description: 'x' }]} />
+      {/* @ts-expect-error unknown field of a version */}
+      <RevisionCompare revisions={versions} fields={[{ key: 'nothing', label: 'x' }]} />
+      {/* @ts-expect-error unknown state */}
+      <SiteHealth checks={[{ id: 'a', title: 'A', state: 'bad', description: 'x' }]} />
+    </>
   );
 }

@@ -1,10 +1,12 @@
 import './styles/index.css';
 
 export { ClassicProvider } from './components/ClassicProvider.jsx';
+export { useAutosave } from './lib/autosave.js';
 export { useConfirm, useStrings, useToast } from './lib/hooks.js';
 export { defineLocale, locales } from './locales/index.js';
 export { iconNames } from './lib/icons.js';
 export { formatDate, slugify } from './lib/utils.js';
+export { galleryHTML, splitContent } from './lib/gallery.js';
 export { sanitizeHTML } from './lib/sanitize.js';
 
 // Basics
@@ -48,6 +50,7 @@ export { DropdownMenu } from './components/DropdownMenu.jsx';
 
 // Data
 export { ListTable, RowActions } from './components/ListTable.jsx';
+export { QuickEdit } from './components/QuickEdit.jsx';
 export {
   CodeBlock,
   CommentItem,
@@ -70,3 +73,14 @@ export { Popover, Tooltip } from './components/Popover.jsx';
 export { ClassicEditor } from './components/ClassicEditor.jsx';
 export { Article, Permalink, PublishBox, TitleInput } from './components/Post.jsx';
 export { CategoryBox, FeaturedImage, MediaGrid, MediaPicker } from './components/Media.jsx';
+export { AttachmentDetails, GalleryPicker } from './components/Attachments.jsx';
+export { ImageEditor } from './components/ImageEditor.jsx';
+export { AutosaveStatus, PostLockDialog, Tour } from './components/Editing.jsx';
+export { RevisionCompare } from './components/RevisionCompare.jsx';
+
+// Site
+export { BoxBoard } from './components/BoxBoard.jsx';
+export { CodeEditor } from './components/CodeEditor.jsx';
+export { Customizer } from './components/Customizer.jsx';
+export { SiteHealth } from './components/SiteHealth.jsx';
+export { WidgetAreas } from './components/WidgetAreas.jsx';

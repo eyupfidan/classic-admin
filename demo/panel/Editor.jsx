@@ -8,12 +8,16 @@ import {
   EditorLayout,
   FeaturedImage,
   formatDate,
+  galleryHTML,
+  GalleryPicker,
   MediaPicker,
+  MetaList,
   Modal,
   PageHeader,
   Permalink,
   PostBox,
   PublishBox,
+  RevisionCompare,
   sanitizeHTML,
   ScreenMeta,
   slugify,
@@ -65,6 +69,8 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
   const [preview, setPreview] = useState(false);
   const [picking, setPicking] = useState(null);
   const [hidden, setHidden] = useState([]);
+  const [gallery, setGallery] = useState(false);
+  const [comparing, setComparing] = useState(false);
 
   const edit = (patch) => {
     setItem((old) => ({ ...old, ...patch }));
@@ -79,6 +85,7 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
   );
   const slug = item.slug || slugify(item.title, lang) || L('new', 'yeni');
 
+  const version = (entry) => ({ id: entry.date, date: entry.date, author: db.author, title: entry.title, body: entry.body });
   const store = (state = item.state) => {
     if (!item.title.trim()) {
       toast(L('Enter a title first.', 'Önce bir başlık girin.'), { type: 'warning' });
@@ -94,6 +101,8 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
       date: new Date().toISOString(),
       cats: page || item.cats.length ? item.cats : [db.defaultCategory],
     };
+    const before = item.revisions ?? (saved ? [version(saved)] : []);
+    next.revisions = [...before, version(next)].slice(-10);
     const ok = save({
       ...db,
       items: [next, ...db.items.filter((i) => i.id !== next.id)],
@@ -180,7 +189,9 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
         }
         actions={
           item.id && (
-            <Button onClick={() => go(page ? 'new-page' : 'new')}>{page ? L('Add New Page', 'Yeni sayfa ekle') : L('Add New Post', 'Yeni yazı ekle')}</Button>
+            <Button onClick={() => go(page ? 'new-page' : 'new')}>
+              {page ? L('Add New Page', 'Yeni sayfa ekle') : L('Add New Post', 'Yeni yazı ekle')}
+            </Button>
           )
         }
       />
@@ -208,7 +219,24 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
                   onTrash(item);
                 })
               }
-            />
+            >
+              {item.revisions?.length > 1 && (
+                <MetaList
+                  items={[
+                    {
+                      icon: 'backup',
+                      label: L('Revisions:', 'Sürümler:'),
+                      value: item.revisions.length,
+                      action: (
+                        <Button variant="link" onClick={() => setComparing(true)}>
+                          {L('Browse', 'Göz at')}
+                        </Button>
+                      ),
+                    },
+                  ]}
+                />
+              )}
+            </PublishBox>
             {shows('cats') && (
               <PostBox title={boxes.cats}>
                 <CategoryBox
@@ -242,7 +270,19 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
       >
         <TitleInput value={item.title} onChange={(title) => edit({ title })} />
         <Permalink base={`https://${db.domain}/`} slug={slug} onChange={(next) => edit({ slug: next })} onOpen={() => setPreview(true)} />
-        <ClassicEditor ref={editor} value={item.body} onChange={(body) => edit({ body })} onAddMedia={() => setPicking('insert')} status={status} height={435} />
+        <ClassicEditor
+          ref={editor}
+          value={item.body}
+          onChange={(body) => edit({ body })}
+          onAddMedia={() => setPicking('insert')}
+          status={status}
+          height={435}
+          mediaButtons={
+            <Button icon="format-gallery" onClick={() => setGallery(true)}>
+              {L('Create Gallery', 'Galeri oluştur')}
+            </Button>
+          }
+        />
         {shows('excerpt') && (
           <PostBox title={boxes.excerpt} style={{ marginTop: 18 }}>
             <Textarea aria-label={boxes.excerpt} value={item.excerpt ?? ''} onChange={(excerpt) => edit({ excerpt })} />
@@ -252,6 +292,26 @@ export function Editor({ db, save, item: saved, type, go, dirty, onTrash }) {
       <Modal open={preview} onClose={() => setPreview(false)} title={L('Preview', 'Ön izleme')}>
         <Article title={item.title || L('Untitled', 'Başlıksız')} html={item.body} />
       </Modal>
+      <Modal open={comparing} onClose={() => setComparing(false)} size="large" title={L('Compare Revisions', 'Sürümleri karşılaştır')}>
+        <RevisionCompare
+          revisions={item.revisions ?? []}
+          fields={[
+            { key: 'title', label: L('Title', 'Başlık') },
+            { key: 'body', label: L('Content', 'İçerik') },
+          ]}
+          onRestore={(old) => {
+            edit({ title: old.title, body: old.body });
+            setComparing(false);
+            toast(L('The old version is in the editor. Save to keep it.', 'Eski sürüm editörde. Kalması için kaydedin.'));
+          }}
+        />
+      </Modal>
+      <GalleryPicker
+        open={gallery}
+        onClose={() => setGallery(false)}
+        items={db.media}
+        onInsert={(files, columns) => editor.current.insertHTML(galleryHTML(files, columns))}
+      />
       <MediaPicker
         open={Boolean(picking)}
         onClose={() => setPicking(null)}

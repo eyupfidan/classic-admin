@@ -9,8 +9,8 @@ import { readComponents } from './jsdoc.js';
 const elements = {
   article: 'Article CommentItem ExtensionCard ThemeCard',
   button: 'AdminBarItem Button ColorPicker DateInput SplitButton',
-  dialog: 'Drawer Modal',
-  form: 'SearchBox',
+  dialog: 'AttachmentDetails Drawer Modal',
+  form: 'QuickEdit SearchBox',
   header: 'AdminBar',
   input: 'Checkbox Combobox NumberInput PasswordInput Slider Switch TagInput TextInput TitleInput',
   kbd: 'Kbd',
@@ -19,12 +19,19 @@ const elements = {
   ol: 'Stepper Timeline',
   section: 'Card PostBox PublishBox WelcomePanel',
   select: 'Select',
-  span: 'Avatar Badge CountBubble Icon Rating Spinner',
-  textarea: 'Textarea',
+  span: 'AutosaveStatus Avatar Badge CountBubble Icon Rating Spinner',
+  textarea: 'CodeEditor Textarea',
   ul: 'FilterLinks GlanceList MediaGrid MetaList SortableList TreeView',
 };
 
-const generics = { ListTable: ['Row extends object', 'Row'], MediaGrid: ['Item extends MediaItem', 'Item'], MediaPicker: ['Item extends MediaItem', 'Item'], SortableList: ['Item extends SortableItem', 'Item'] };
+const generics = {
+  GalleryPicker: ['Item extends MediaItem', 'Item'],
+  ListTable: ['Row extends object', 'Row'],
+  MediaGrid: ['Item extends MediaItem', 'Item'],
+  MediaPicker: ['Item extends MediaItem', 'Item'],
+  RevisionCompare: ['Item extends Revision', 'Item'],
+  SortableList: ['Item extends SortableItem', 'Item'],
+};
 
 /** Short types from the documentation, spelled out for TypeScript. */
 const types = {
@@ -66,6 +73,32 @@ const types = {
   '(data: {username, password, remember}) => string|void|Promise<string|void>': '(data: { username: string; password: string; remember: boolean }) => string | void | Promise<string | void>',
   '(data: {username}) => string|void|Promise<string|void>': '(data: { username: string }) => string | void | Promise<string | void>',
   '(password: string) => 0|1|2|3': '(password: string) => 0 | 1 | 2 | 3',
+  object: 'Record<string, unknown>',
+  'Date|null': 'Date | null',
+  'string|number|Date': 'string | number | Date',
+  '(data: FormData) => void|Promise<void>': '(data: FormData) => void | Promise<void>',
+  '{id, src, alt, title, caption, description, type, size, width, height, date}|null': 'Attachment | null',
+  '(patch: {alt, title, caption, description}) => void': "(patch: Partial<Pick<Attachment, 'alt' | 'title' | 'caption' | 'description'>>) => void",
+  '(items, columns: number) => void': '(items: (Item & { caption: string })[], columns: number) => void',
+  '{id, title, content, footer}[]': '{ id: string; title: string; content: ReactNode; footer?: ReactNode }[]',
+  '{columns, closed, hidden}': 'BoardLayout',
+  '(layout: {columns, closed, hidden}) => void': '(layout: Required<BoardLayout>) => void',
+  '{id, title, description, content}[]': '{ id: string; title: string; description?: ReactNode; content: ReactNode }[]',
+  '{target, title, content, placement}[]': '{ target: string; title: string; content: ReactNode; placement?: Placement }[]',
+  '(file: Blob, size: {width, height}) => void|Promise<void>': '(file: Blob, size: { width: number; height: number }) => void | Promise<void>',
+  '(row, close: () => void) => ReactNode': '(row: Row, close: () => void) => ReactNode',
+  '(rows, close: () => void) => ReactNode': '(rows: Row[], close: () => void) => ReactNode',
+  "(row) => 'active'|'warning'|undefined": "(row: Row) => 'active' | 'warning' | undefined",
+  '(row) => ReactNode': '(row: Row) => ReactNode',
+  '{id, date, author, avatar, autosave, ...fields}[]': 'Item[]',
+  '{key, label}[]': '{ key: Exclude<keyof Item, symbol | number>; label: string }[]',
+  '(revision) => void|Promise<void>': '(revision: Item) => void | Promise<void>',
+  '{id, title, badge, state, description, actions}[]': "{ id: string; title: string; badge?: string; state: 'critical' | 'recommended' | 'good'; description: ReactNode; actions?: ReactNode }[]",
+  '{type, title, description, icon}[]': '{ type: string; title: string; description?: string; icon?: IconName }[]',
+  '{id, title, description}[]': '{ id: string; title: string; description?: string }[]',
+  '{[area]: {id, type, ...settings}[]}': 'Record<string, Widget[]>',
+  '(value: {[area]: {id, type, ...settings}[]}) => void': '(value: Record<string, Widget[]>) => void',
+  '(widget, update: (patch) => void) => ReactNode': '(widget: Widget, update: (patch: Partial<Widget>) => void) => ReactNode',
 };
 const own = {
   'Button.icon': 'IconName',
@@ -81,6 +114,7 @@ const own = {
   'SchemePicker.defaultValue': 'SchemeName',
   'SchemePicker.onChange': '(scheme: SchemeName) => void',
   'CommentItem.actions': 'RowAction[]',
+  'GalleryPicker.items': 'Item[]',
   'MediaPicker.items': 'Item[]',
   'MediaPicker.onSelect': '(item: Item & { alt: string }) => void',
   'ListTable.rows': 'Row[]',
@@ -142,7 +176,7 @@ export function ${name}${parameter ? `<${parameter}>` : ''}(props: ${name}Props$
 function shape(value, indent = '  ') {
   if (typeof value === 'function') {
     const names = /^\(?([^)=]*)\)?\s*=>/.exec(value.toString())[1].split(',').map((n) => n.trim());
-    return `(${names.map((n) => `${n}: ${['n', 'value', 'max'].includes(n) ? 'number' : 'string'}`).join(', ')}) => string`;
+    return `(${names.map((n) => `${n}: ${['n', 'value', 'max', 'width', 'height'].includes(n) ? 'number' : 'string'}`).join(', ')}) => string`;
   }
   if (Array.isArray(value)) return 'string[]';
   if (typeof value !== 'object') return 'string';
@@ -205,6 +239,26 @@ export type MediaItem = { id: string | number; src: string; alt?: string; title?
 export type SortableItem = { id: string | number; label: string; type?: string; depth?: number };
 export type TreeNode = { id: string; label: string; icon?: IconName; children?: TreeNode[] };
 export type Command = { id: string; label: string; icon?: IconName; group?: string; hint?: string; onSelect: () => void };
+export type Attachment = MediaItem & {
+  caption?: string;
+  description?: string;
+  /** MIME type */
+  type?: string;
+  /** Bytes */
+  size?: number;
+  width?: number;
+  height?: number;
+  date?: string;
+};
+/** Ids per column, folded ids and hidden ids. */
+export type BoardLayout = { columns: string[][]; closed?: string[]; hidden?: string[] };
+export type Revision = { id: string | number; date: string; author: string; avatar?: string; autosave?: boolean };
+/** Your own settings are kept next to \`id\` and \`type\`; \`title\` is shown in the closed widget. */
+export type Widget = { id: string; type: string; title?: string; [setting: string]: any };
+export type AutosaveState = {
+  status: 'idle' | 'waiting' | 'saving' | 'saved' | 'failed';
+  savedAt: Date | null;
+};
 export type ClassicEditorHandle = { focus(): void; insertHTML(html: string): void };
 
 export type Locale = {
@@ -233,6 +287,16 @@ export const schemes: Record<SchemeName, string[]>;
 /** URL-safe slug. */
 export function slugify(text: string, locale?: string): string;
 export function formatDate(date: string | number | Date, locale?: string, options?: Intl.DateTimeFormatOptions): string;
+/** Saves a value while people work and tries again after a failure. Call \`reset(value)\` after a manual save. */
+export function useAutosave<Value>(
+  value: Value,
+  save: (value: Value) => unknown,
+  options?: { delay?: number; maxWait?: number; enabled?: boolean },
+): AutosaveState & { flush: () => Promise<boolean>; reset: (value: Value) => void };
+/** HTML of a gallery for \`insertHTML()\` of the editor. */
+export function galleryHTML(items: { src: string; alt?: string; caption?: string }[], columns?: number): string;
+/** Splits post HTML at "Read more" and at page breaks. \`teaser\` is null without a "Read more" line. */
+export function splitContent(html: string): { teaser: string | null; pages: string[] };
 /** Cleans post HTML with an allow list. Returns '' on the server. */
 export function sanitizeHTML(value: string | null | undefined): string;
 `;

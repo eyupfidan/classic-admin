@@ -10,6 +10,7 @@ import {
   Popover,
   TextInput,
   Tooltip,
+  Tour,
   useConfirm,
   useToast,
 } from '../../src/index.js';
@@ -153,5 +154,29 @@ export function EmptyStateExample() {
     <EmptyState title={L('No posts yet', 'Henüz yazı yok')} action={<Button variant="primary">{L('Add New Post', 'Yeni yazı ekle')}</Button>}>
       {L('Your posts will be listed here.', 'Yazılarınız burada listelenecek.')}
     </EmptyState>
+  );
+}
+
+export function TourExample() {
+  const L = useL();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="demo-row">
+      <Button onClick={() => setOpen(true)}>{L('Show me around', 'Beni gezdir')}</Button>
+      <Button id="tour-media" icon="admin-media">
+        {L('Add Media', 'Ortam ekle')}
+      </Button>
+      <Button id="tour-publish" variant="primary">
+        {L('Publish', 'Yayımla')}
+      </Button>
+      <Tour
+        open={open}
+        onClose={() => setOpen(false)}
+        steps={[
+          { target: '#tour-media', title: L('Pictures', 'Görseller'), content: L('Upload pictures or choose from the library.', 'Görsel yükleyin veya kütüphaneden seçin.') },
+          { target: '#tour-publish', title: L('Going live', 'Yayına almak'), content: L('Readers see the post after you publish it.', 'Okurlar yazıyı yayımladıktan sonra görür.') },
+        ]}
+      />
+    </div>
   );
 }

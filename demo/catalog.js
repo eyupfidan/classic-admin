@@ -4,6 +4,7 @@ import * as feedback from './examples/feedback.jsx';
 import * as forms from './examples/forms.jsx';
 import * as layout from './examples/layout.jsx';
 import * as navigation from './examples/navigation.jsx';
+import * as site from './examples/site.jsx';
 import * as writing from './examples/writing.jsx';
 
 // Documented components, example, Turkish summary, white background, code when it differs from the example
@@ -92,6 +93,7 @@ export const groups = [
     tr: 'Veri',
     items: [
       item(['ListTable', 'RowActions'], data.ListTableExample, 'Sıralama, seçim, toplu işlem ve sayfalama içeren çizgili tablo. Telefonda satırlar açılır.'),
+      item(['QuickEdit'], data.QuickEditExample, 'Satırın içinde açılan düzenleme formu; seçilen satırlar için toplu düzenleme de yapar. Satırlar renklendirilebilir ve altlarında bildirim taşıyabilir.'),
       item(['SortableList'], data.SortableListExample, 'Menü düzenleyici listesi. Sürükleyin veya düğmeleri kullanın.'),
       item(['TreeView'], data.TreeViewExample, 'Klavyeyle gezilen klasör ağacı.'),
       item(['GlanceList', 'MetaList'], data.GlanceExample, '“Bir bakışta” sayaçları ve simgeli bilgi satırları.'),
@@ -115,6 +117,7 @@ export const groups = [
       item(['ConfirmDialog', 'useConfirm'], feedback.ConfirmExample, 'Evet/hayır sorusu. `useConfirm()` bir söz (promise) döndürür.'),
       item(['Drawer'], feedback.DrawerExample, 'Pencerenin bir kenarını kaplayan panel.'),
       item(['Popover', 'Tooltip'], feedback.PopoverExample, 'Düğmeden açılan serbest içerikli kutu ve kısa ipucu.'),
+      item(['Tour'], feedback.TourExample, 'Ekranın bölümlerini küçük kutularla sırayla tanıtır.'),
       item(['EmptyState'], feedback.EmptyStateExample, 'Liste boşken gösterilen alan.', true),
     ],
   },
@@ -130,7 +133,26 @@ export const groups = [
       item(['CategoryBox'], writing.CategoryBoxExample, 'Sekmeli kategori kutusu ve ekleme formu.'),
       item(['FeaturedImage', 'MediaPicker'], writing.FeaturedImageExample, 'Öne çıkan görsel kutusu ve ortam penceresi.'),
       item(['MediaGrid'], writing.MediaGridExample, 'Görsel karoları, isteğe bağlı seçimle.'),
+      item(['AttachmentDetails'], writing.AttachmentDetailsExample, 'Ortam dosyasının ayrıntıları. Yazdıkça kaydeder, oklarla diğer dosyaya geçer.'),
+      item(['ImageEditor'], writing.ImageEditorExample, 'Görseli tarayıcıda kırpar, döndürür, çevirir ve ölçekler. Özgün dosya değişmez.', true),
+      item(['GalleryPicker'], writing.GalleryExample, 'Görselleri seçip sıralayarak alt yazılı galeri oluşturur.', true),
+      item(['RevisionCompare'], writing.RevisionCompareExample, 'Yazının kayıtlı sürümlerini karşılaştırır ve eskisini geri yükler.'),
+      item(['AutosaveStatus'], writing.AutosaveExample, 'Yazarken kendiliğinden kaydeder: `useAutosave()` ve durum satırı.'),
+      item(['PostLockDialog'], writing.PostLockExample, 'Yazıyı o anda başka birinin düzenlediğini bildirir.'),
       item(['Article'], writing.ArticleExample, 'Yazıyı okurun gördüğü biçimde gösterir.', true),
+    ],
+  },
+  {
+    id: 'site',
+    icon: 'admin-appearance',
+    en: 'Site',
+    tr: 'Site',
+    items: [
+      item(['BoxBoard'], site.BoxBoardExample, 'Kullanıcının sürükleyerek yerleştirdiği, katladığı ve gizlediği kutular.'),
+      item(['WidgetAreas'], site.WidgetAreasExample, 'Kenar çubuğu ve alt bilgi gibi alanlara bileşen yerleştirme ekranı.'),
+      item(['Customizer'], site.CustomizerExample, 'Solda ayarlar, sağda canlı ön izleme.'),
+      item(['CodeEditor'], site.CodeEditorExample, 'Satır numaralı, renkli kod alanı. Tab girinti ekler.'),
+      item(['SiteHealth'], site.SiteHealthExample, 'Kendi denetimlerinizin sonuçları, acil olanlar önde.'),
     ],
   },
 ];

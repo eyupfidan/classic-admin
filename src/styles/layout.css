@@ -288,11 +288,35 @@
   margin-top: 18px;
 }
 .cl-postbox-title {
+  display: flex;
+}
+.cl-postbox-title h2 {
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
 }
-.cl .cl-postbox-title button {
+.cl-postbox-title.has-tools h2 {
+  order: -1;
+}
+.cl-postbox-tools {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 6px;
+}
+.cl .cl-postbox-tools button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  padding: 0;
+  height: 28px;
+  color: #50575e;
+}
+.cl .cl-postbox-tools button:disabled {
+  opacity: 0.3;
+}
+.cl .cl-postbox-title h2 button {
   display: flex;
   align-items: center;
   justify-content: space-between;

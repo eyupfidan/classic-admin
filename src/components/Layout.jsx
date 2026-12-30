@@ -73,18 +73,23 @@ export function ScreenMeta({ tabs, className, ...rest }) {
  * @param {boolean} [props.defaultOpen=true] - Initial state
  * @param {boolean} [props.open] - Controls the state from outside
  * @param {(open: boolean) => void} [props.onToggle] - Called when it folds or unfolds
+ * @param {ReactNode} [props.tools] - Small buttons in the title bar
+ * @param {object} [props.headerProps] - Attributes for the title bar
  */
-export function PostBox({ title, footer, open, defaultOpen = true, onToggle, className, children, ...rest }) {
+export function PostBox({ title, footer, open, defaultOpen = true, onToggle, tools, headerProps, className, children, ...rest }) {
   const [shown, setShown] = useControlled(open, defaultOpen, onToggle);
   const id = useId();
   return (
     <section className={cx('cl-postbox', className)} aria-labelledby={`${id}-title`} {...rest}>
-      <h2 className="cl-postbox-title">
-        <button type="button" id={`${id}-title`} aria-expanded={shown} aria-controls={id} onClick={() => setShown(!shown)}>
-          {title}
-          <Icon name={shown ? 'arrow-up' : 'arrow-down'} size={18} />
-        </button>
-      </h2>
+      <div className={cx('cl-postbox-title', tools && 'has-tools')} {...headerProps}>
+        <h2>
+          <button type="button" id={`${id}-title`} aria-expanded={shown} aria-controls={id} onClick={() => setShown(!shown)}>
+            {title}
+            <Icon name={shown ? 'arrow-up' : 'arrow-down'} size={18} />
+          </button>
+        </h2>
+        {tools && <div className="cl-postbox-tools">{tools}</div>}
+      </div>
       <div id={id} hidden={!shown}>
         <div className="cl-postbox-inside">{children}</div>
         {footer && <div className="cl-postbox-footer">{footer}</div>}

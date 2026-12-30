@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { Fragment, useId, useMemo, useRef, useState } from 'react';
 import { useControlled, useStrings } from '../lib/hooks.js';
 import { cx } from '../lib/utils.js';
 import { Button } from './Button.jsx';
@@ -22,6 +22,8 @@ export function RowActions({ actions, className, ...rest }) {
   );
 }
 
+const BULK_EDIT = 'cl-bulk-edit';
+
 /**
  * The striped admin table with sorting, selection, bulk actions, row actions and paging.
  * On phones only the title column stays; the rest opens per row.
@@ -40,6 +42,10 @@ export function RowActions({ actions, className, ...rest }) {
  * @param {{key, dir}|null} [props.sort] - Controls the order
  * @param {(sort: {key, dir}) => void} [props.onSort] - Receives the new order
  * @param {string} [props.label] - Accessible name of the table
+ * @param {(row, close: () => void) => ReactNode} [props.quickEdit] - Adds "Quick Edit" to every row; return a `QuickEdit` form
+ * @param {(rows, close: () => void) => ReactNode} [props.bulkEdit] - Adds "Edit" to the bulk menu; return a `QuickEdit` form
+ * @param {(row) => 'active'|'warning'|undefined} [props.rowTone] - Highlights a row, e.g. an active plugin
+ * @param {(row) => ReactNode} [props.rowNotice] - Message under a row, e.g. an available update
  */
 export function ListTable({
   columns,
@@ -57,11 +63,18 @@ export function ListTable({
   toolbar,
   empty,
   label,
+  quickEdit,
+  bulkEdit,
+  rowTone,
+  rowNotice,
   className,
   ...rest
 }) {
   const t = useStrings();
   const base = useId();
+  const body = useRef(null);
+  const [editing, setEditing] = useState(null);
+  const [bulkRows, setBulkRows] = useState(null);
   const [picked, setPicked] = useControlled(selectedProp, [], onSelect);
   const [sort, setSort] = useControlled(sortProp, defaultSort, onSort);
   const [page, setPage] = useState(1);
@@ -89,7 +102,22 @@ export function ListTable({
   // Rows that were filtered out or deleted must not stay in a bulk action.
   const live = picked.filter((key) => keys.includes(key));
   const all = keys.length > 0 && live.length === keys.length;
-  const selectable = Boolean(bulkActions);
+  const selectable = Boolean(bulkActions || bulkEdit);
+  const span = columns.length + (selectable ? 1 : 0);
+  const bulkOptions = [...(bulkEdit ? [{ value: BULK_EDIT, label: t.edit }] : []), ...(bulkActions ?? [])];
+  const closeQuickEdit = (key) => {
+    setEditing(null);
+    requestAnimationFrame(() => body.current?.querySelector(`[data-key="${CSS.escape(String(key))}"] .cl-row-actions button`)?.focus());
+  };
+  const closeBulkEdit = () => {
+    setBulkRows(null);
+    setPicked([]);
+  };
+  const actionsOf = (row) => {
+    const actions = rowActions?.(row) ?? [];
+    if (!quickEdit) return actions;
+    return [...actions.slice(0, 1), { label: t.quickEdit, onClick: () => setEditing(row[rowKey]) }, ...actions.slice(1)];
+  };
   const titleOf = (row) => String(row[columns[0].key] ?? row[rowKey]);
 
   const header = (where) => (
@@ -118,7 +146,11 @@ export function ListTable({
             aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
           >
             {column.sortable && where === 'head' ? (
-              <button type="button" className={cx('cl-sort', dir && `is-${dir}`)} onClick={() => setSort({ key: column.key, dir: dir === 'asc' ? 'desc' : 'asc' })}>
+              <button
+                type="button"
+                className={cx('cl-sort', dir && `is-${dir}`)}
+                onClick={() => setSort({ key: column.key, dir: dir === 'asc' ? 'desc' : 'asc' })}
+              >
                 {column.label}
                 <span aria-hidden="true">
                   <Icon name="arrow-up" size={14} />
@@ -140,12 +172,15 @@ export function ListTable({
         <div className="cl-tablenav">
           {selectable && (
             <div className="cl-tablenav-bulk">
-              <Select aria-label={t.bulkActions} placeholder={t.bulkActions} value={bulk} onChange={setBulk} options={bulkActions} />
+              <Select aria-label={t.bulkActions} placeholder={t.bulkActions} value={bulk} onChange={setBulk} options={bulkOptions} />
               <Button
                 disabled={!bulk || !live.length}
                 onClick={() => {
-                  onBulkAction?.(bulk, live);
-                  setPicked([]);
+                  if (bulk === BULK_EDIT) setBulkRows(live);
+                  else {
+                    onBulkAction?.(bulk, live);
+                    setPicked([]);
+                  }
                   setBulk('');
                 }}
               >
@@ -159,47 +194,77 @@ export function ListTable({
       )}
       <table className="cl-table is-striped" aria-label={label}>
         <thead>{header('head')}</thead>
-        <tbody>
+        <tbody ref={body}>
+          {bulkRows && (
+            <tr className="cl-row-form">
+              <td colSpan={span}>
+                {bulkEdit(
+                  rows.filter((row) => bulkRows.includes(row[rowKey])),
+                  closeBulkEdit,
+                )}
+              </td>
+            </tr>
+          )}
           {shown.map((row) => {
             const key = row[rowKey];
             const open = expanded.includes(key);
+            if (quickEdit && editing === key) {
+              return (
+                <tr key={key} className="cl-row-form">
+                  <td colSpan={span}>{quickEdit(row, () => closeQuickEdit(key))}</td>
+                </tr>
+              );
+            }
+            const tone = rowTone?.(row);
+            const notice = rowNotice?.(row);
             return (
-              <tr key={key} className={cx(open && 'is-expanded', live.includes(key) && 'is-selected')}>
-                {selectable && (
-                  <th scope="row" className="cl-check-column">
-                    <input
-                      type="checkbox"
-                      className="cl-checkbox"
-                      aria-label={t.selectRow(titleOf(row))}
-                      checked={live.includes(key)}
-                      onChange={(e) => setPicked(e.target.checked ? [...live, key] : live.filter((k) => k !== key))}
-                    />
-                  </th>
+              <Fragment key={key}>
+                <tr data-key={key} className={cx(open && 'is-expanded', live.includes(key) && 'is-selected', tone && `is-${tone}`)}>
+                  {selectable && (
+                    <th scope="row" className="cl-check-column">
+                      <input
+                        type="checkbox"
+                        className="cl-checkbox"
+                        aria-label={t.selectRow(titleOf(row))}
+                        checked={live.includes(key)}
+                        onChange={(e) => setPicked(e.target.checked ? [...live, key] : live.filter((k) => k !== key))}
+                      />
+                    </th>
+                  )}
+                  {columns.map((column, i) => (
+                    <td key={column.key} data-label={column.label} style={{ textAlign: column.align }} id={i ? undefined : `${base}-${key}`}>
+                      {column.render ? column.render(row) : row[column.key]}
+                      {i === 0 && (rowActions || quickEdit) && <RowActions actions={actionsOf(row)} />}
+                      {i === 0 && columns.length > 1 && (
+                        <button
+                          type="button"
+                          className="cl-row-toggle"
+                          aria-expanded={open}
+                          aria-label={t.showDetails}
+                          aria-describedby={`${base}-${key}`}
+                          onClick={() => setExpanded(open ? expanded.filter((k) => k !== key) : [...expanded, key])}
+                        >
+                          <Icon name={open ? 'arrow-up' : 'arrow-down'} />
+                        </button>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                {notice && (
+                  <>
+                    <tr className={cx('cl-row-notice', tone && `is-${tone}`)}>
+                      <td colSpan={span}>{notice}</td>
+                    </tr>
+                    {/* Keeps the stripes in step. */}
+                    <tr hidden />
+                  </>
                 )}
-                {columns.map((column, i) => (
-                  <td key={column.key} data-label={column.label} style={{ textAlign: column.align }} id={i ? undefined : `${base}-${key}`}>
-                    {column.render ? column.render(row) : row[column.key]}
-                    {i === 0 && rowActions && <RowActions actions={rowActions(row)} />}
-                    {i === 0 && columns.length > 1 && (
-                      <button
-                        type="button"
-                        className="cl-row-toggle"
-                        aria-expanded={open}
-                        aria-label={t.showDetails}
-                        aria-describedby={`${base}-${key}`}
-                        onClick={() => setExpanded(open ? expanded.filter((k) => k !== key) : [...expanded, key])}
-                      >
-                        <Icon name={open ? 'arrow-up' : 'arrow-down'} />
-                      </button>
-                    )}
-                  </td>
-                ))}
-              </tr>
+              </Fragment>
             );
           })}
           {!shown.length && (
             <tr className="cl-no-items">
-              <td colSpan={columns.length + (selectable ? 1 : 0)}>{empty ?? t.noItems}</td>
+              <td colSpan={span}>{empty ?? t.noItems}</td>
             </tr>
           )}
         </tbody>

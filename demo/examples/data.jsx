@@ -11,6 +11,9 @@ import {
   formatDate,
   GlanceList,
   ListTable,
+  Notice,
+  QuickEdit,
+  Select,
   MetaList,
   Rating,
   SortableList,
@@ -56,6 +59,64 @@ export function ListTableExample() {
       ]}
       bulkActions={[{ value: 'trash', label: L('Move to Trash', 'Çöpe taşı') }]}
       onBulkAction={(action, ids) => setRows(rows.filter((r) => !ids.includes(r.id)))}
+    />
+  );
+}
+
+export function QuickEditExample() {
+  const L = useL();
+  const toast = useToast();
+  const [plugins, setPlugins] = useState([
+    { id: 1, name: L('Contact Form', 'İletişim formu'), active: true, version: '2.1', update: '2.2' },
+    { id: 2, name: L('Image Slider', 'Görsel kaydırıcı'), active: false, version: '1.4' },
+    { id: 3, name: L('Site Map', 'Site haritası'), active: true, version: '3.0' },
+  ]);
+  const change = (ids, patch) => setPlugins(plugins.map((plugin) => (ids.includes(plugin.id) ? { ...plugin, ...patch } : plugin)));
+  const states = [
+    { value: 'on', label: L('Active', 'Etkin') },
+    { value: 'off', label: L('Inactive', 'Etkin değil') },
+  ];
+  const form = (rows, close) => (
+    <QuickEdit
+      title={rows.length > 1 ? L(`${rows.length} plugins`, `${rows.length} eklenti`) : undefined}
+      onCancel={close}
+      onSave={(data) => {
+        change(rows.map((row) => row.id), { active: data.get('state') === 'on', ...(data.get('name') && { name: data.get('name') }) });
+        close();
+        toast(L('Updated.', 'Güncellendi.'), { type: 'success' });
+      }}
+    >
+      {rows.length === 1 && (
+        <Field label={L('Name', 'Ad')}>
+          <TextInput name="name" width="full" defaultValue={rows[0].name} />
+        </Field>
+      )}
+      <Field label={L('Status', 'Durum')}>
+        <Select name="state" options={states} defaultValue={rows[0].active ? 'on' : 'off'} />
+      </Field>
+    </QuickEdit>
+  );
+  return (
+    <ListTable
+      label={L('Plugins', 'Eklentiler')}
+      rows={plugins}
+      columns={[
+        { key: 'name', label: L('Plugin', 'Eklenti'), width: '60%', render: (plugin) => <strong>{plugin.name}</strong> },
+        { key: 'version', label: L('Version', 'Sürüm') },
+      ]}
+      rowTone={(plugin) => (plugin.active ? 'active' : undefined)}
+      rowNotice={(plugin) =>
+        plugin.update && (
+          <Notice type="warning" alt>
+            {L(`Version ${plugin.update} is available.`, `${plugin.update} sürümü hazır.`)}{' '}
+            <Button variant="link" onClick={() => change([plugin.id], { version: plugin.update, update: undefined })}>
+              {L('Update now', 'Şimdi güncelle')}
+            </Button>
+          </Notice>
+        )
+      }
+      quickEdit={(plugin, close) => form([plugin], close)}
+      bulkEdit={form}
     />
   );
 }

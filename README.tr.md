@@ -31,13 +31,13 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 ## Neler var
 
 - İncelemek için **eksiksiz bir örnek panel**: yazılar, sayfalar, kategoriler, etiketler, ortam, yorumlar, menüler, kullanıcılar, ayarlar, çöp ve ön izleme
-- **80 bileşen**: giriş ekranından, TinyMCE gerektirmeyen tam bir yazı editörüne kadar
+- **93 bileşen**: giriş ekranından, TinyMCE gerektirmeyen tam bir yazı editörüne kadar
 - **Başlangıç projesi**: giriş, yazılar, ortam ve ayarlarla, API'nize bağlanmaya hazır
 - **TypeScript tipleri**: her bileşen için, açıklamaları editörünüzde görünür
 - **9 renk düzeni**: WordPress profil ekranındakiler
 - **Varsayılan İngilizce**, Türkçe hazır, diğer diller tek bir nesneyle; sağdan sola düzen de var
 - **Klavye ve ekran okuyucu desteği**: menü, pencere, sekme, ağaç ve tablolarda
-- **Tek bağımlılık** (DOMPurify); sıkıştırılmış 37 KB JavaScript ve tüm simgelerle 39 KB CSS
+- **Tek bağımlılık** (DOMPurify); sıkıştırılmış hâlde tamamı 54 KB JavaScript ve tüm simgelerle 41 KB CSS; kullanmadığınız bileşenler derlemede dışarıda kalır
 
 ## WordPress ekranından bileşene
 
@@ -45,13 +45,17 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 | --- | --- |
 | Giriş | `LoginScreen` |
 | Üst çubuk ve menü | `AdminShell`, `AdminBar`, `AdminMenu` |
-| Başlangıç | `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
-| Tüm yazılar, sayfalar, kullanıcılar | `ListTable`, `FilterLinks`, `SearchBox` |
-| Yazıyı düzenle | `EditorLayout`, `TitleInput`, `Permalink`, `ClassicEditor`, `PublishBox`, `CategoryBox`, `TagInput`, `FeaturedImage` |
-| Ortam kütüphanesi | `MediaGrid`, `MediaPicker`, `FileDrop` |
+| Başlangıç | `BoxBoard`, `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
+| Tüm yazılar, sayfalar, kullanıcılar | `ListTable`, `QuickEdit`, `FilterLinks`, `SearchBox` |
+| Yazıyı düzenle | `EditorLayout`, `TitleInput`, `Permalink`, `ClassicEditor`, `PublishBox`, `CategoryBox`, `TagInput`, `FeaturedImage`, `useAutosave()`, `PostLockDialog` |
+| Sürümler | `RevisionCompare` |
+| Ortam kütüphanesi | `MediaGrid`, `MediaPicker`, `FileDrop`, `AttachmentDetails`, `ImageEditor`, `GalleryPicker` |
 | Yorumlar | `CommentItem`, `RowActions` |
 | Menüler | `SortableList` |
-| Temalar ve eklentiler | `ThemeCard`, `ExtensionCard` |
+| Bileşenler (Widgets) | `WidgetAreas` |
+| Özelleştirici | `Customizer` |
+| Temalar ve eklentiler | `ThemeCard`, `ExtensionCard`, `ListTable`, `CodeEditor` |
+| Site sağlığı | `SiteHealth` |
 | Ayarlar ve profil | `SettingsTable`, `Field`, `SchemePicker` |
 
 ## Bileşenler
@@ -64,9 +68,10 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 | Formlar | Field, SettingsTable, TextInput, Textarea, Select, Checkbox, CheckboxGroup, RadioGroup, Switch, NumberInput, Slider, PasswordInput, SearchBox, Combobox, TagInput, DateInput, Calendar, ColorPicker, FileDrop, SchemePicker |
 | Yerleşim | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, LoginScreen, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
 | Gezinme | Tabs, FilterLinks, Pagination, Breadcrumbs, Stepper, Accordion, DropdownMenu, CommandPalette |
-| Veri | ListTable, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
-| Geri bildirim | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, EmptyState, `useToast()`, `useConfirm()` |
-| Yazı | ClassicEditor, TitleInput, Permalink, PublishBox, CategoryBox, FeaturedImage, MediaGrid, MediaPicker, Article |
+| Veri | ListTable, QuickEdit, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
+| Geri bildirim | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, Tour, EmptyState, `useToast()`, `useConfirm()` |
+| Yazı | ClassicEditor, TitleInput, Permalink, PublishBox, CategoryBox, FeaturedImage, MediaGrid, MediaPicker, AttachmentDetails, ImageEditor, GalleryPicker, RevisionCompare, AutosaveStatus, PostLockDialog, Article, `useAutosave()` |
+| Site | BoxBoard, WidgetAreas, Customizer, CodeEditor, SiteHealth |
 
 [Canlı vitrinde](https://eyupfidan.github.io/classic-admin/) her birinin örneği, kodu ve özellikleri, 349 simgenin tamamı ve çalışan bir [örnek panel](https://eyupfidan.github.io/classic-admin/#/panel) var. Kendi bilgisayarınızda çalıştırmak için:
 
@@ -293,6 +298,32 @@ const columns: Column<Post>[] = [
 
 <ListTable rows={posts} columns={columns} />
 ```
+
+## Listede düzenleme, yazarken kaydetme
+
+`quickEdit` satırın içinde, `bulkEdit` seçilen tüm satırlar için bir form açar:
+
+```jsx
+<ListTable
+  rows={posts}
+  columns={columns}
+  quickEdit={(post, close) => (
+    <QuickEdit onCancel={close} onSave={async (data) => { await api.rename(post.id, data.get('title')); close(); }}>
+      <Field label="Başlık"><TextInput name="title" defaultValue={post.title} /></Field>
+    </QuickEdit>
+  )}
+/>
+```
+
+`useAutosave` yazmaya ara verilmesini bekler, kaydeder, başarısız olursa yeniden dener:
+
+```jsx
+const autosave = useAutosave(draft, (value) => api.saveDraft(value));
+
+<ClassicEditor value={draft} onChange={setDraft} status={<AutosaveStatus status={autosave.status} savedAt={autosave.savedAt} />} />
+```
+
+Editör "Devamını oku" çizgisi ve sayfa sonu ekleyebilir. `splitContent(html)` siteniz için giriş bölümünü ve sayfaları verir. Galeriler düz HTML'dir; `Article` dışında `cl-gallery` sınıfını sitenizde siz biçimlendirin.
 
 ## Renk düzenleri
 

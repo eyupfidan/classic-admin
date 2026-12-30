@@ -12,7 +12,7 @@ Classic Admin is independent work. It is not an official WordPress product and i
 
 ## Photos
 
-Used in the showcase (`demo/public/images`) and in the screenshots in `docs/images`. The originals were resized and compressed. Screenshots that show the CC BY-SA photos may be reused under the same license.
+Used in the showcase (`demo/public/images`; `demo/photo.jpg` is a smaller `kapadokya.jpg`) and in the screenshots in `docs/images`. The originals were resized and compressed. Screenshots that show the CC BY-SA photos may be reused under the same license.
 
 | File | Author and source | License |
 | --- | --- | --- |

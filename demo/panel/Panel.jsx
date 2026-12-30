@@ -5,24 +5,32 @@ import {
   AdminMenu,
   AdminShell,
   Article,
+  AttachmentDetails,
+  BoxBoard,
   Button,
   Card,
   CardGrid,
+  CheckboxGroup,
   EmptyState,
   Field,
   FileDrop,
   FilterLinks,
   formatDate,
   GlanceList,
+  ImageEditor,
   ListTable,
   LoginScreen,
   MediaGrid,
   Modal,
   PageHeader,
+  QuickEdit,
   SchemePicker,
+  ScreenMeta,
   SearchBox,
+  Select,
   SettingsTable,
   slugify,
+  TagInput,
   TextInput,
   useConfirm,
   useStrings,
@@ -38,7 +46,7 @@ import { Users } from './Users.jsx';
 
 const uniq = (list) => [...new Set(list)];
 
-function Dashboard({ db, go }) {
+function Dashboard({ db, save, go }) {
   const L = useL();
   const t = useStrings();
   const live = db.items.filter((i) => i.state !== 'trash');
@@ -46,41 +54,140 @@ function Dashboard({ db, go }) {
   const pages = live.length - posts;
   const media = db.media.length;
   const waiting = db.comments.filter((c) => c.state === 'pending').length;
-  return (
-    <CardGrid>
-      <Card title={L('At a Glance', 'Bir bakışta')}>
-        <GlanceList
-          items={[
-            { icon: 'admin-post', label: L(`${posts} ${posts === 1 ? 'Post' : 'Posts'}`, `${posts} yazı`), onClick: () => go('posts') },
-            { icon: 'admin-page', label: L(`${pages} ${pages === 1 ? 'Page' : 'Pages'}`, `${pages} sayfa`), onClick: () => go('pages') },
-            { icon: 'admin-media', label: L(`${media} ${media === 1 ? 'Image' : 'Images'}`, `${media} görsel`), onClick: () => go('media') },
-            {
-              icon: 'admin-comments',
-              label: L(`${waiting} ${waiting === 1 ? 'Comment' : 'Comments'} to approve`, `${waiting} yorum onay bekliyor`),
-              onClick: () => go('comments'),
-            },
-          ]}
-        />
-        <Button variant="primary" style={{ marginTop: 16 }} onClick={() => go('new')}>
-          {L('Add New Post', 'Yeni yazı ekle')}
-        </Button>
-      </Card>
-      <Card title={L('Recently Edited', 'Son düzenlenenler')}>
-        {live.slice(0, 5).map((i) => (
-          <p key={i.id} style={{ marginBottom: 10 }}>
-            <Button variant="link" onClick={() => go(`edit/${i.id}`)}>
-              {i.title}
-            </Button>{' '}
-            · {t.statuses[i.state]}
+  const boxes = [
+    {
+      id: 'glance',
+      title: L('At a Glance', 'Bir bakışta'),
+      content: (
+        <>
+          <GlanceList
+            items={[
+              { icon: 'admin-post', label: L(`${posts} ${posts === 1 ? 'Post' : 'Posts'}`, `${posts} yazı`), onClick: () => go('posts') },
+              { icon: 'admin-page', label: L(`${pages} ${pages === 1 ? 'Page' : 'Pages'}`, `${pages} sayfa`), onClick: () => go('pages') },
+              { icon: 'admin-media', label: L(`${media} ${media === 1 ? 'Image' : 'Images'}`, `${media} görsel`), onClick: () => go('media') },
+              {
+                icon: 'admin-comments',
+                label: L(`${waiting} ${waiting === 1 ? 'Comment' : 'Comments'} to approve`, `${waiting} yorum onay bekliyor`),
+                onClick: () => go('comments'),
+              },
+            ]}
+          />
+          <Button variant="primary" style={{ marginTop: 16 }} onClick={() => go('new')}>
+            {L('Add New Post', 'Yeni yazı ekle')}
+          </Button>
+        </>
+      ),
+    },
+    {
+      id: 'recent',
+      title: L('Recently Edited', 'Son düzenlenenler'),
+      content: (
+        <>
+          {live.slice(0, 5).map((i) => (
+            <p key={i.id} style={{ marginBottom: 10 }}>
+              <Button variant="link" onClick={() => go(`edit/${i.id}`)}>
+                {i.title}
+              </Button>{' '}
+              · {t.statuses[i.state]}
+            </p>
+          ))}
+          {!live.length && t.noItems}
+        </>
+      ),
+    },
+    {
+      id: 'comments',
+      title: L('Recent Comments', 'Son yorumlar'),
+      content: db.comments
+        .filter((c) => c.state === 'approved' || c.state === 'pending')
+        .slice(-3)
+        .map((c) => (
+          <p key={c.id} style={{ marginBottom: 10 }}>
+            <strong>{c.author}:</strong> {c.text}
           </p>
-        ))}
-        {!live.length && t.noItems}
-      </Card>
-    </CardGrid>
+        )),
+    },
+  ];
+  const layout = db.board ?? { columns: [['glance', 'comments'], ['recent']], closed: [], hidden: [] };
+  return (
+    <>
+      <ScreenMeta
+        tabs={[
+          {
+            label: L('Screen Options', 'Ekran tercihleri'),
+            content: (
+              <CheckboxGroup
+                options={boxes.map((box) => ({ value: box.id, label: box.title }))}
+                value={boxes.map((box) => box.id).filter((id) => !layout.hidden.includes(id))}
+                onChange={(shown) => save({ ...db, board: { ...layout, hidden: boxes.map((box) => box.id).filter((id) => !shown.includes(id)) } })}
+              />
+            ),
+          },
+        ]}
+      />
+      <PageHeader title={L('Dashboard', 'Başlangıç')} />
+      <BoxBoard boxes={boxes} layout={layout} onChange={(board) => save({ ...db, board })} />
+    </>
   );
 }
 
-function List({ db, type, go, change, onPreview }) {
+/** Quick edit for one post, bulk edit for several. */
+function EntryForm({ entries, db, save, close }) {
+  const L = useL();
+  const lang = useLang();
+  const t = useStrings();
+  const toast = useToast();
+  const [entry] = entries;
+  const single = entries.length === 1;
+  const [form, setForm] = useState(
+    single ? { title: entry.title, slug: entry.slug, state: entry.state, cats: entry.cats, tags: entry.tags } : { state: '', cats: [], tags: [] },
+  );
+  const field = (key) => ({ value: form[key], onChange: (value) => setForm({ ...form, [key]: value }) });
+  const [error, setError] = useState(null);
+  const states = ['published', 'draft'].map((value) => ({ value, label: t.statuses[value] }));
+  const store = () => {
+    if (single && !form.title.trim()) return setError(L('Enter a title.', 'Bir başlık yazın.'));
+    const ids = entries.map((i) => i.id);
+    const change = (i) =>
+      single
+        ? { ...i, ...form, title: form.title.trim(), slug: slugify(form.slug || form.title, lang) }
+        : { ...i, state: form.state || i.state, cats: uniq([...i.cats, ...form.cats]), tags: uniq([...i.tags, ...form.tags]) };
+    if (!save({ ...db, tags: uniq([...db.tags, ...form.tags]), items: db.items.map((i) => (ids.includes(i.id) ? change(i) : i)) })) return;
+    close();
+    toast(L('Updated.', 'Güncellendi.'), { type: 'success' });
+  };
+  return (
+    <QuickEdit onSave={store} onCancel={close} title={single ? undefined : L(`Edit ${entries.length} entries`, `${entries.length} kaydı düzenle`)}>
+      <div>
+        {single && (
+          <>
+            <Field label={L('Title', 'Başlık')} error={error}>
+              <TextInput width="full" {...field('title')} />
+            </Field>
+            <Field label={t.slug}>
+              <TextInput width="full" {...field('slug')} />
+            </Field>
+          </>
+        )}
+        <Field label={L('Status', 'Durum')}>
+          <Select options={single ? states : [{ value: '', label: L('— No Change —', '— Değiştirme —') }, ...states]} {...field('state')} />
+        </Field>
+      </div>
+      {entry.type === 'post' && (
+        <Field label={L('Categories', 'Kategoriler')} group>
+          <CheckboxGroup options={db.categories} {...field('cats')} />
+        </Field>
+      )}
+      {entry.type === 'post' && (
+        <Field label={L('Tags', 'Etiketler')}>
+          <TagInput suggestions={db.tags} {...field('tags')} />
+        </Field>
+      )}
+    </QuickEdit>
+  );
+}
+
+function List({ db, save, type, go, change, onPreview }) {
   const L = useL();
   const lang = useLang();
   const t = useStrings();
@@ -151,6 +258,8 @@ function List({ db, type, go, change, onPreview }) {
             : [{ value: 'trash', label: t.moveToTrash }]
         }
         onBulkAction={(op, ids) => change(ids, op)}
+        quickEdit={trash ? undefined : (entry, close) => <EntryForm entries={[entry]} {...{ db, save, close }} />}
+        bulkEdit={trash ? undefined : (entries, close) => <EntryForm {...{ entries, db, save, close }} />}
       />
     </>
   );
@@ -213,7 +322,21 @@ function Terms({ db, save, view }) {
 }
 
 function Media({ db, save, uploading, setUploading }) {
-  const [shown, setShown] = useState(null);
+  const L = useL();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [index, setIndex] = useState(-1);
+  const [editing, setEditing] = useState(null);
+  const change = (id, patch) => save({ ...db, media: db.media.map((m) => (m.id === id ? { ...m, ...patch } : m)) });
+  const remove = async (file) => {
+    const yes = await confirm({
+      title: L('Delete this file?', 'Bu dosya silinsin mi?'),
+      text: L('Posts that use it will show an empty space.', 'Kullanıldığı yazılarda yeri boş kalır.'),
+      confirmLabel: L('Delete', 'Sil'),
+      danger: true,
+    });
+    if (yes && save({ ...db, media: db.media.filter((m) => m.id !== file.id) })) setIndex(-1);
+  };
   return (
     <>
       {uploading && (
@@ -227,9 +350,29 @@ function Media({ db, save, uploading, setUploading }) {
           }}
         />
       )}
-      <MediaGrid items={db.media} onOpen={setShown} />
-      <Modal open={Boolean(shown)} onClose={() => setShown(null)} title={shown?.alt}>
-        <img src={shown?.src} alt={shown?.alt} style={{ display: 'block', width: '100%' }} />
+      <MediaGrid items={db.media} onOpen={(file) => setIndex(db.media.indexOf(file))} />
+      <AttachmentDetails
+        item={editing ? null : (db.media[index] ?? null)}
+        onClose={() => setIndex(-1)}
+        onChange={(patch) => change(db.media[index].id, patch)}
+        onDelete={() => remove(db.media[index])}
+        onEdit={() => setEditing(db.media[index])}
+        onPrevious={index > 0 ? () => setIndex(index - 1) : undefined}
+        onNext={index < db.media.length - 1 ? () => setIndex(index + 1) : undefined}
+      />
+      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} size="large" title={L('Edit Image', 'Görseli düzenle')}>
+        {editing && (
+          <ImageEditor
+            src={editing.src}
+            onCancel={() => setEditing(null)}
+            onSave={async (file, { width, height }) => {
+              const { src } = await readImage(file);
+              if (!change(editing.id, { src, width, height, size: file.size, type: file.type })) return;
+              setEditing(null);
+              toast(L('Image saved.', 'Görsel kaydedildi.'), { type: 'success' });
+            }}
+          />
+        )}
       </Modal>
     </>
   );
@@ -344,7 +487,10 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
     return (
       <LoginScreen
         siteName={db.site}
-        message={L('You are logged out. In this demo any username and password works.', 'Çıkış yaptınız. Bu demoda her kullanıcı adı ve parola geçerlidir.')}
+        message={L(
+          'You are logged out. In this demo any username and password works.',
+          'Çıkış yaptınız. Bu demoda her kullanıcı adı ve parola geçerlidir.',
+        )}
         onLogin={async () => {
           await new Promise((resolve) => setTimeout(resolve, 500));
           go('home');
@@ -358,9 +504,7 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
   const current = view === 'edit' ? (isPage ? 'pages' : 'posts') : view;
   let body;
   if (view === 'edit' && !item) {
-    body = (
-      <EmptyState title={L('Entry not found', 'Kayıt bulunamadı')} action={<Button onClick={() => go('posts')}>{names.posts}</Button>} />
-    );
+    body = <EmptyState title={L('Entry not found', 'Kayıt bulunamadı')} action={<Button onClick={() => go('posts')}>{names.posts}</Button>} />;
   } else if (editing) {
     body = (
       <Editor
@@ -386,10 +530,10 @@ export function Panel({ path, go, exit, dirty, lang, setLang, scheme, setScheme 
     }[view];
     body = (
       <>
-        <PageHeader title={names[view] ?? names.posts} actions={action && <Button onClick={action[1]}>{action[0]}</Button>} />
-        {view === 'home' && <Dashboard db={db} go={go} />}
-        {view === 'posts' && <List key="posts" type="post" {...{ db, go, change }} onPreview={setPreview} />}
-        {view === 'pages' && <List key="pages" type="page" {...{ db, go, change }} onPreview={setPreview} />}
+        {view !== 'home' && <PageHeader title={names[view] ?? names.posts} actions={action && <Button onClick={action[1]}>{action[0]}</Button>} />}
+        {view === 'home' && <Dashboard {...{ db, save, go }} />}
+        {view === 'posts' && <List key="posts" type="post" {...{ db, save, go, change }} onPreview={setPreview} />}
+        {view === 'pages' && <List key="pages" type="page" {...{ db, save, go, change }} onPreview={setPreview} />}
         {(view === 'categories' || view === 'tags') && <Terms key={view} {...{ db, save, view }} />}
         {view === 'media' && <Media {...{ db, save, uploading, setUploading }} />}
         {view === 'comments' && <Comments {...{ db, save }} />}

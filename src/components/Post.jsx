@@ -185,16 +185,19 @@ export function PublishBox({
           {finish(onVisibilityChange)}
         </div>
       )}
-      <MetaList
-        items={[
-          {
-            icon: 'calendar',
-            label: published ? t.publishedOn : t.publishOn,
-            value: date ? formatDate(fromISODate(date), t.code) : t.immediately,
-            action: onDateChange && editing !== 'date' && edit('date', date),
-          },
-        ]}
-      />
+      {/* A published post without a date: "Published on: immediately" would make no sense. */}
+      {(!published || date || onDateChange) && (
+        <MetaList
+          items={[
+            {
+              icon: 'calendar',
+              label: published ? t.publishedOn : t.publishOn,
+              value: date ? formatDate(fromISODate(date), t.code) : published ? '—' : t.immediately,
+              action: onDateChange && editing !== 'date' && edit('date', date),
+            },
+          ]}
+        />
+      )}
       {editing === 'date' && (
         <div className="cl-inline-edit">
           <DateInput value={draft} onChange={setDraft} placeholder={t.immediately} />

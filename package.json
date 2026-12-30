@@ -1,6 +1,6 @@
 {
   "name": "classic-admin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Build your own CMS with the classic WordPress admin people already know, as React components",
   "keywords": [
     "cms",

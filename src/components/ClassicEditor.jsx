@@ -20,6 +20,7 @@ const ROWS = [
     ['alignright', 'editor-alignright'],
     ['link', 'admin-links'],
     ['unlink', 'editor-unlink'],
+    ['more', 'editor-insertmore'],
     ['kitchensink', 'editor-kitchensink'],
     ['fullscreen', 'editor-expand'],
   ],
@@ -29,6 +30,7 @@ const ROWS = [
     ['forecolor', 'editor-textcolor'],
     ['removeformat', 'editor-removeformatting'],
     ['charmap', 'editor-customchar'],
+    ['pagebreak', 'editor-break'],
     ['outdent', 'editor-outdent'],
     ['indent', 'editor-indent'],
     ['undo', 'undo'],
@@ -45,7 +47,6 @@ const COMMANDS = {
   aligncenter: 'justifyCenter',
   alignright: 'justifyRight',
   unlink: 'unlink',
-  hr: 'insertHorizontalRule',
   removeformat: 'removeFormat',
   undo: 'undo',
   redo: 'redo',
@@ -63,7 +64,9 @@ const QUICKTAGS = [
   ['ol', 'ol'],
   ['li', 'li'],
   ['code', 'code'],
+  ['more', 'more'],
 ];
+const LINES = { hr: '<hr>', more: '<hr class="cl-more">', pagebreak: '<hr class="cl-page-break">' };
 const COLORS = ['#1d2327', '#50575e', '#8c8f94', '#b32d2e', '#d63638', '#996800', '#dba617', '#007017', '#00a32a', '#135e96', '#2271b1', '#72aee6', '#6b21a8', '#9d174d'];
 const CHARACTERS = [...'“”‘’«»—–…•·©®™§¶†‡°±×÷≈≠≤≥∞½¼¾€£¥₺¢←↑→↓✓✗★☆♥'];
 
@@ -288,9 +291,28 @@ export function ClassicEditor({
     return emit();
   };
 
+  // A line between paragraphs. At the end of a paragraph it needs a new one to type in.
+  const insertLine = (markup) => {
+    restore();
+    const now = selectionInside(root.current);
+    const block = now && closest(root.current, now.endContainer, 'p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, td');
+    let rest = '';
+    if (block) {
+      const after = now.cloneRange();
+      after.setEnd(block, block.childNodes.length);
+      rest = after.toString().trim();
+    }
+    insertHTML(rest ? markup : `${markup}<p><br></p>`);
+    // In the middle of a paragraph the caret stays between the line and the rest; typing there would make bare text.
+    const caret = document.getSelection();
+    const next = caret.anchorNode === root.current && root.current.childNodes[caret.anchorOffset];
+    if (rest && next && next.nodeType === 1 && next.nodeName !== 'HR') caret.collapse(next, 0);
+  };
+
   const run = (name, button) => {
     if (name === 'unlink') selectLink();
-    if (COMMANDS[name]) exec(COMMANDS[name], undefined, name.startsWith('align'));
+    if (LINES[name]) insertLine(LINES[name]);
+    else if (COMMANDS[name]) exec(COMMANDS[name], undefined, name.startsWith('align'));
     else if (name === 'blockquote') quote();
     else if (name === 'indent' || name === 'outdent') indent(name === 'indent' ? 1 : -1);
     else if (name === 'kitchensink') setExpanded(!expanded);
@@ -313,6 +335,7 @@ export function ClassicEditor({
   const quicktag = (tag, button) => {
     if (tag === 'a' && !openTags.includes('a')) openPanel('link', button);
     else if (tag === 'img') openPanel('img', button);
+    else if (LINES[tag]) insertText(area.current, `\n${LINES[tag]}\n`);
     else wrap(`<${tag}>`, `</${tag}>`, tag);
   };
   const switchMode = (next) => {
@@ -427,7 +450,11 @@ export function ClassicEditor({
           id={id}
           className={cx('cl-editor-area cl-content', !html && 'is-empty')}
           hidden={mode !== 'visual'}
-          style={{ height: fullscreen ? undefined : height }}
+          style={{
+            height: fullscreen ? undefined : height,
+            '--cl-more-label': JSON.stringify(t.readMore),
+            '--cl-break-label': JSON.stringify(t.editor.pagebreak),
+          }}
           contentEditable
           suppressContentEditableWarning
           role="textbox"

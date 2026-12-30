@@ -31,13 +31,13 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 ## What you get
 
 - **A full sample panel** to look at: posts, pages, categories, tags, media, comments, menus, users, settings, trash and preview
-- **80 components**, from the login screen to a complete post editor that does not need TinyMCE
+- **93 components**, from the login screen to a complete post editor that does not need TinyMCE
 - **A starter project** with login, posts, media and settings, ready for your API
 - **TypeScript types** for every component, with descriptions in your editor
 - **9 color schemes**, the ones from the WordPress profile screen
 - **English by default**, Turkish included, any other language with one object, right-to-left layouts too
 - **Keyboard and screen reader support** in menus, dialogs, tabs, trees and tables
-- **One dependency** (DOMPurify), 37 KB of JavaScript and 39 KB of CSS with all icons, gzipped
+- **One dependency** (DOMPurify), 54 KB of JavaScript for everything and 41 KB of CSS with all icons, gzipped; your bundler leaves out the components you do not use
 
 ## From WordPress screens to components
 
@@ -45,13 +45,17 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 | --- | --- |
 | Login | `LoginScreen` |
 | Admin bar and menu | `AdminShell`, `AdminBar`, `AdminMenu` |
-| Dashboard | `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
-| All Posts, Pages, Users | `ListTable`, `FilterLinks`, `SearchBox` |
-| Edit Post | `EditorLayout`, `TitleInput`, `Permalink`, `ClassicEditor`, `PublishBox`, `CategoryBox`, `TagInput`, `FeaturedImage` |
-| Media Library | `MediaGrid`, `MediaPicker`, `FileDrop` |
+| Dashboard | `BoxBoard`, `WelcomePanel`, `Card`, `GlanceList`, `Timeline` |
+| All Posts, Pages, Users | `ListTable`, `QuickEdit`, `FilterLinks`, `SearchBox` |
+| Edit Post | `EditorLayout`, `TitleInput`, `Permalink`, `ClassicEditor`, `PublishBox`, `CategoryBox`, `TagInput`, `FeaturedImage`, `useAutosave()`, `PostLockDialog` |
+| Revisions | `RevisionCompare` |
+| Media Library | `MediaGrid`, `MediaPicker`, `FileDrop`, `AttachmentDetails`, `ImageEditor`, `GalleryPicker` |
 | Comments | `CommentItem`, `RowActions` |
 | Menus | `SortableList` |
-| Themes and Plugins | `ThemeCard`, `ExtensionCard` |
+| Widgets | `WidgetAreas` |
+| Customizer | `Customizer` |
+| Themes and Plugins | `ThemeCard`, `ExtensionCard`, `ListTable`, `CodeEditor` |
+| Site Health | `SiteHealth` |
 | Settings and Profile | `SettingsTable`, `Field`, `SchemePicker` |
 
 ## Components
@@ -64,9 +68,10 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 | Forms | Field, SettingsTable, TextInput, Textarea, Select, Checkbox, CheckboxGroup, RadioGroup, Switch, NumberInput, Slider, PasswordInput, SearchBox, Combobox, TagInput, DateInput, Calendar, ColorPicker, FileDrop, SchemePicker |
 | Layout | ClassicProvider, AdminShell, AdminBar, AdminBarItem, AdminMenu, LoginScreen, PageHeader, ScreenMeta, PostBox, Card, CardGrid, EditorLayout, WelcomePanel |
 | Navigation | Tabs, FilterLinks, Pagination, Breadcrumbs, Stepper, Accordion, DropdownMenu, CommandPalette |
-| Data | ListTable, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
-| Feedback | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, EmptyState, `useToast()`, `useConfirm()` |
-| Writing | ClassicEditor, TitleInput, Permalink, PublishBox, CategoryBox, FeaturedImage, MediaGrid, MediaPicker, Article |
+| Data | ListTable, QuickEdit, RowActions, SortableList, TreeView, GlanceList, MetaList, Timeline, CommentItem, ExtensionCard, ThemeCard, Rating, CodeBlock |
+| Feedback | Notice, Modal, Drawer, ConfirmDialog, Popover, Tooltip, Tour, EmptyState, `useToast()`, `useConfirm()` |
+| Writing | ClassicEditor, TitleInput, Permalink, PublishBox, CategoryBox, FeaturedImage, MediaGrid, MediaPicker, AttachmentDetails, ImageEditor, GalleryPicker, RevisionCompare, AutosaveStatus, PostLockDialog, Article, `useAutosave()` |
+| Site | BoxBoard, WidgetAreas, Customizer, CodeEditor, SiteHealth |
 
 The [live showcase](https://eyupfidan.github.io/classic-admin/) has an example, the code and the props of each one, all 349 icons, and a working [sample panel](https://eyupfidan.github.io/classic-admin/#/panel). To run it on your computer:
 
@@ -293,6 +298,32 @@ const columns: Column<Post>[] = [
 
 <ListTable rows={posts} columns={columns} />
 ```
+
+## Editing in the list, saving while typing
+
+`quickEdit` opens a form inside the row, `bulkEdit` one for all checked rows:
+
+```jsx
+<ListTable
+  rows={posts}
+  columns={columns}
+  quickEdit={(post, close) => (
+    <QuickEdit onCancel={close} onSave={async (data) => { await api.rename(post.id, data.get('title')); close(); }}>
+      <Field label="Title"><TextInput name="title" defaultValue={post.title} /></Field>
+    </QuickEdit>
+  )}
+/>
+```
+
+`useAutosave` waits for a pause, saves, and tries again after a failure:
+
+```jsx
+const autosave = useAutosave(draft, (value) => api.saveDraft(value));
+
+<ClassicEditor value={draft} onChange={setDraft} status={<AutosaveStatus status={autosave.status} savedAt={autosave.savedAt} />} />
+```
+
+The editor can insert "Read more" lines and page breaks. `splitContent(html)` gives you the teaser and the pages for your site. Galleries are plain HTML; outside of `Article`, style the class `cl-gallery` on your site.
 
 ## Color schemes
 

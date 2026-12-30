@@ -95,13 +95,17 @@ function Item({ entry }) {
 const screens = [
   ['Login', 'Giriş', 'LoginScreen'],
   ['Admin bar and menu', 'Üst çubuk ve menü', 'AdminShell AdminBar AdminMenu'],
-  ['Dashboard', 'Başlangıç', 'WelcomePanel Card GlanceList Timeline'],
-  ['All Posts, Pages, Users', 'Tüm yazılar, sayfalar, kullanıcılar', 'ListTable FilterLinks SearchBox'],
-  ['Edit Post', 'Yazıyı düzenle', 'EditorLayout TitleInput Permalink ClassicEditor PublishBox CategoryBox TagInput FeaturedImage'],
-  ['Media Library', 'Ortam kütüphanesi', 'MediaGrid MediaPicker FileDrop'],
+  ['Dashboard', 'Başlangıç', 'BoxBoard WelcomePanel Card GlanceList Timeline'],
+  ['All Posts, Pages, Users', 'Tüm yazılar, sayfalar, kullanıcılar', 'ListTable QuickEdit FilterLinks SearchBox'],
+  ['Edit Post', 'Yazıyı düzenle', 'EditorLayout TitleInput Permalink ClassicEditor PublishBox CategoryBox TagInput FeaturedImage AutosaveStatus PostLockDialog'],
+  ['Revisions', 'Sürümler', 'RevisionCompare'],
+  ['Media Library', 'Ortam kütüphanesi', 'MediaGrid MediaPicker FileDrop AttachmentDetails ImageEditor GalleryPicker'],
   ['Comments', 'Yorumlar', 'CommentItem RowActions'],
   ['Menus', 'Menüler', 'SortableList'],
-  ['Themes and Plugins', 'Temalar ve eklentiler', 'ThemeCard ExtensionCard'],
+  ['Widgets', 'Bileşenler', 'WidgetAreas'],
+  ['Customizer', 'Özelleştirici', 'Customizer'],
+  ['Themes and Plugins', 'Temalar ve eklentiler', 'ThemeCard ExtensionCard CodeEditor'],
+  ['Site Health', 'Site sağlığı', 'SiteHealth'],
   ['Settings and Profile', 'Ayarlar ve profil', 'SettingsTable Field SchemePicker'],
 ];
 
