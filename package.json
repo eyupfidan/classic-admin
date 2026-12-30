@@ -1,7 +1,6 @@
 {
   "name": "classic-admin",
   "version": "0.1.0",
-  "private": true,
   "description": "Build your own CMS with the classic WordPress admin people already know, as React components",
   "keywords": [
     "cms",
@@ -65,7 +64,8 @@
     "build": "vite build",
     "build:showcase": "vite build --config vite.demo.config.js",
     "test": "vitest run",
-    "prepare": "npm run build"
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test"
   },
   "peerDependencies": {
     "react": ">=19",
@@ -83,7 +83,11 @@
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
-  "engines": {
-    "node": ">=22.12"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.12",
+      "onFail": "warn"
+    }
   }
 }

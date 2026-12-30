@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="docs/images/hero-tr.webp" alt="Klasik Admin: herkesin bildiği panelle kendi CMS'inizi kurun" width="100%">
+  <img src="https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/hero-tr.webp" alt="Klasik Admin: herkesin bildiği panelle kendi CMS'inizi kurun" width="100%">
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/classic-admin"><img src="https://img.shields.io/npm/v/classic-admin?color=2271b1&logo=npm" alt="npm"></a>
   <img src="https://img.shields.io/badge/React-19-2271b1?logo=react&logoColor=white" alt="React 19">
   <img src="https://img.shields.io/badge/JavaScript-ES_%2B_CommonJS-2271b1?logo=javascript&logoColor=white" alt="Düz JavaScript">
   <img src="https://img.shields.io/badge/dil-EN_|_TR_|_sizinki-2271b1" alt="İngilizce, Türkçe ve kendi dilleriniz">
@@ -48,7 +49,7 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 
 ## Bileşenler
 
-![Editör, bildirimler, liste tablosu, yayımla kutusu, renk seçici, takvim, menüler ve kartlar](docs/images/components.webp)
+![Editör, bildirimler, liste tablosu, yayımla kutusu, renk seçici, takvim, menüler ve kartlar](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/components.webp)
 
 | Grup | Bileşenler |
 | --- | --- |
@@ -69,16 +70,10 @@ npm run dev
 
 ## Kurulum
 
-React 19 gerekir. Klasik Admin henüz npm'de değil; bu depodan paketleyip çıkan dosyayı kurun:
+React 19 gerekir.
 
 ```sh
-git clone https://github.com/eyupfidan/classic-admin.git
-cd classic-admin
-npm install
-npm pack
-
-# kendi uygulamanızda
-npm install ../classic-admin/classic-admin-0.1.0.tgz
+npm install classic-admin
 ```
 
 ```jsx
@@ -264,7 +259,7 @@ const [picking, setPicking] = useState(false);
 
 ## Renk düzenleri
 
-![Dokuz renk düzeni: varsayılan, açık, modern, mavi, kahve, ektoplazma, gece yarısı, okyanus ve gün doğumu](docs/images/color-schemes.webp)
+![Dokuz renk düzeni: varsayılan, açık, modern, mavi, kahve, ektoplazma, gece yarısı, okyanus ve gün doğumu](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/color-schemes.webp)
 
 ```jsx
 <ClassicProvider scheme="midnight">
@@ -299,7 +294,7 @@ Tüm anahtarlar [src/locales/en.js](src/locales/en.js) dosyasındadır. Tek tek 
 
 ## Telefonda
 
-![Telefonda editör, menü ve liste tablosu](docs/images/mobile.webp)
+![Telefonda editör, menü ve liste tablosu](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/mobile.webp)
 
 Menü yandan açılır, yan kutular editörün altına iner, tablo satırları tek tek açılır.
 

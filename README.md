@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="docs/images/hero.webp" alt="Classic Admin: build your own CMS with the admin people already know" width="100%">
+  <img src="https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/hero.webp" alt="Classic Admin: build your own CMS with the admin people already know" width="100%">
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/classic-admin"><img src="https://img.shields.io/npm/v/classic-admin?color=2271b1&logo=npm" alt="npm"></a>
   <img src="https://img.shields.io/badge/React-19-2271b1?logo=react&logoColor=white" alt="React 19">
   <img src="https://img.shields.io/badge/JavaScript-ES_%2B_CommonJS-2271b1?logo=javascript&logoColor=white" alt="Plain JavaScript">
   <img src="https://img.shields.io/badge/languages-EN_|_TR_|_yours-2271b1" alt="English, Turkish and your own languages">
@@ -48,7 +49,7 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 
 ## Components
 
-![Editor, notices, list table, publish box, color picker, calendar, menus and cards](docs/images/components.webp)
+![Editor, notices, list table, publish box, color picker, calendar, menus and cards](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/components.webp)
 
 | Group | Components |
 | --- | --- |
@@ -69,16 +70,10 @@ npm run dev
 
 ## Setup
 
-Requires React 19. Classic Admin is not on npm yet; build a package from this repository and install the file:
+Requires React 19.
 
 ```sh
-git clone https://github.com/eyupfidan/classic-admin.git
-cd classic-admin
-npm install
-npm pack
-
-# in your app
-npm install ../classic-admin/classic-admin-0.1.0.tgz
+npm install classic-admin
 ```
 
 ```jsx
@@ -264,7 +259,7 @@ const [picking, setPicking] = useState(false);
 
 ## Color schemes
 
-![The nine color schemes: Default, Light, Modern, Blue, Coffee, Ectoplasm, Midnight, Ocean and Sunrise](docs/images/color-schemes.webp)
+![The nine color schemes: Default, Light, Modern, Blue, Coffee, Ectoplasm, Midnight, Ocean and Sunrise](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/color-schemes.webp)
 
 ```jsx
 <ClassicProvider scheme="midnight">
@@ -299,7 +294,7 @@ All keys are in [src/locales/en.js](src/locales/en.js). To change single texts, 
 
 ## On phones
 
-![Editor, menu and list table on a phone](docs/images/mobile.webp)
+![Editor, menu and list table on a phone](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/mobile.webp)
 
 The menu becomes a drawer, the sidebar moves below the editor, and table rows open one by one.
 

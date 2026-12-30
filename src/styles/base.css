@@ -4,10 +4,18 @@
   font-display: block;
 }
 
+/* The shell fills the window. No specificity, so any rule of the app wins. */
+:where(body:has(.cl-shell)) {
+  margin: 0;
+}
 .cl {
   background: var(--cl-page);
   color: var(--cl-text);
   font: 13px/1.5 var(--cl-font);
+  /* Starter templates often set these on the page; without a reset they leak in. */
+  color-scheme: light;
+  letter-spacing: normal;
+  text-align: start;
   -webkit-text-size-adjust: 100%;
 }
 .cl,
@@ -46,6 +54,19 @@
 }
 .cl :where(h1, h2, h3) {
   color: var(--cl-heading);
+  font-family: inherit;
+  font-weight: bold;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+.cl :where(code) {
+  display: inline;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--cl-mono);
+  font-size: inherit;
+  line-height: inherit;
 }
 .cl :where(ul, ol) {
   list-style: none;

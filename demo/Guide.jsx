@@ -75,16 +75,12 @@ export function Guide({ go }) {
       <Chapter
         id="install"
         text={L(
-          'You need React 19. The library is not on npm yet: build the package from GitHub, then install the file in your app.',
-          'React 19 gerekir. Kütüphane henüz npm’de değil: paketi GitHub’dan oluşturun, çıkan dosyayı uygulamanıza kurun.',
+          'You need an app with React 19. If you do not have one, the first command creates it; then delete the `import \'./index.css\'` line in `src/main.jsx`, because that style narrows the page.',
+          'React 19 kullanan bir uygulama gerekir. Yoksa ilk komut oluşturur; ardından `src/main.jsx` içindeki `import \'./index.css\'` satırını silin, çünkü o stil sayfayı daraltır.',
         )}
-        code={`git clone https://github.com/eyupfidan/classic-admin.git
-cd classic-admin
-npm install
-npm pack
-
-# ${L('in your app', 'kendi uygulamanızda')}
-npm install ../classic-admin/classic-admin-0.1.0.tgz`}
+        code={`npm create vite@latest my-admin -- --template react
+cd my-admin
+npm install classic-admin`}
       />
 
       <Chapter
