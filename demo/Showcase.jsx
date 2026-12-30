@@ -20,10 +20,9 @@ import {
 } from '../src/index.js';
 import { groups, original } from './catalog.js';
 import { api, exampleCode } from './docs.js';
+import { chapters, Guide, rich } from './Guide.jsx';
 import { useL, useLang } from './i18n.js';
 import { Preferences } from './Preferences.jsx';
-
-const withCode = (text) => text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
 
 function PropTable({ name }) {
   const L = useL();
@@ -52,7 +51,7 @@ function PropTable({ name }) {
                 {prop.initial && ` = ${prop.initial}`}
               </code>
             </td>
-            <td>{withCode(prop.text)}</td>
+            <td>{rich(prop.text)}</td>
           </tr>
         ))}
       </tbody>
@@ -73,7 +72,7 @@ function Item({ entry }) {
       <h2>
         {names.join(', ')} {!original.has(names[0]) && <Badge type="info">{L('New design', 'Yeni tasarım')}</Badge>}
       </h2>
-      <p>{withCode(lang === 'tr' ? tr : text)}</p>
+      <p>{rich(lang === 'tr' ? tr : text)}</p>
       <div className={white ? 'demo-stage is-white' : 'demo-stage'}>
         <Example />
       </div>
@@ -87,82 +86,68 @@ function Item({ entry }) {
           </Button>
         )}
       </div>
-      {open === 'code' && <CodeBlock code={code ?? exampleCode(Example.name, lang)} label={names[0]} />}
+      {open === 'code' && <CodeBlock code={code ?? exampleCode(Example, lang)} label={names[0]} />}
       {open === 'props' && documented.map((name) => <PropTable key={name} name={name} />)}
     </section>
   );
 }
 
+const screens = [
+  ['Admin bar and menu', 'Üst çubuk ve menü', 'AdminShell AdminBar AdminMenu'],
+  ['Dashboard', 'Başlangıç', 'WelcomePanel Card GlanceList Timeline'],
+  ['All Posts, Pages, Users', 'Tüm yazılar, sayfalar, kullanıcılar', 'ListTable FilterLinks SearchBox'],
+  ['Edit Post', 'Yazıyı düzenle', 'EditorLayout TitleInput Permalink ClassicEditor PublishBox CategoryBox TagInput FeaturedImage'],
+  ['Media Library', 'Ortam kütüphanesi', 'MediaGrid MediaPicker FileDrop'],
+  ['Comments', 'Yorumlar', 'CommentItem RowActions'],
+  ['Menus', 'Menüler', 'SortableList'],
+  ['Themes and Plugins', 'Temalar ve eklentiler', 'ThemeCard ExtensionCard'],
+  ['Settings and Profile', 'Ayarlar ve profil', 'SettingsTable Field SchemePicker'],
+];
+
 function Start({ go, scheme, setScheme }) {
   const L = useL();
-  const lang = useLang();
-  const setup = `import { ClassicProvider, Button, useToast } from 'classic-admin';
-import 'classic-admin/style.css';
-
-function Save() {
-  const toast = useToast();
-  return (
-    <Button variant="primary" onClick={() => toast('${L('Saved.', 'Kaydedildi.')}')}>
-      ${L('Save', 'Kaydet')}
-    </Button>
-  );
-}
-
-export default function App() {
-  return (
-    <ClassicProvider${lang === 'tr' ? ' locale="tr"' : ''}>
-      <Save />
-    </ClassicProvider>
-  );
-}`;
-  const language = `import { defineLocale, ClassicProvider } from 'classic-admin';
-
-const de = defineLocale({
-  code: 'de',
-  publish: 'Veröffentlichen',
-  saveDraft: 'Entwurf speichern',
-});
-
-<ClassicProvider locale={de}>…</ClassicProvider>`;
   return (
     <>
       <PageHeader title={L('Classic Admin', 'Klasik Admin')} />
       <WelcomePanel
         title={L('Build your own CMS with the admin people already know', 'Herkesin bildiği panelle kendi CMS’inizi kurun')}
         text={L(
-          'The classic WordPress admin as React components, in front of any backend.',
-          'Klasik WordPress paneli React bileşenleri olarak, istediğiniz altyapının önünde.',
+          'The classic WordPress admin as React components, in front of any backend. This site is built with them.',
+          'Klasik WordPress paneli React bileşenleri olarak, istediğiniz altyapının önünde. Bu site de onlarla yapıldı.',
         )}
       >
         <div>
-          <h3>{L('Browse the components', 'Bileşenlere göz atın')}</h3>
-          <p>{L('Live examples with code and props.', 'Kodu ve özellikleriyle canlı örnekler.')}</p>
-          <Button variant="primary" onClick={() => go('basics')}>
-            {L('Start with the basics', 'Temelden başlayın')}
+          <h3>{L('Try the sample panel', 'Örnek paneli deneyin')}</h3>
+          <p>{L('Write a post, add media, change settings. Everything stays in your browser.', 'Yazı yazın, görsel ekleyin, ayarları değiştirin. Her şey tarayıcınızda kalır.')}</p>
+          <Button variant="primary" onClick={() => go('panel')}>
+            {L('Open panel', 'Paneli aç')}
           </Button>
         </div>
         <div>
-          <h3>{L('Open the sample panel', 'Örnek paneli açın')}</h3>
-          <p>{L('Posts, pages, media and settings: a starting point for yours.', 'Yazılar, sayfalar, ortam ve ayarlar: sizinki için başlangıç noktası.')}</p>
-          <Button onClick={() => go('panel')}>{L('Open panel', 'Paneli aç')}</Button>
+          <h3>{L('Learn how to use it', 'Kullanımını öğrenin')}</h3>
+          <p>{L('From installing it to saving posts through your own API.', 'Kurulumdan, yazıları kendi API’nizle kaydetmeye kadar.')}</p>
+          <Button onClick={() => go('guide')}>{L('Read the guide', 'Rehberi oku')}</Button>
+        </div>
+        <div>
+          <h3>{L('Browse the components', 'Bileşenlere göz atın')}</h3>
+          <p>{L('Live examples with code and props.', 'Kodu ve özellikleriyle canlı örnekler.')}</p>
+          <Button onClick={() => go('basics')}>{L('See components', 'Bileşenleri gör')}</Button>
         </div>
       </WelcomePanel>
       <div style={{ height: 16 }} />
       <CardGrid min={400}>
-        <Card title={L('Setup', 'Kurulum')}>
-          <CodeBlock code={setup} label={L('Setup', 'Kurulum')} />
+        <Card title={L('Which screen are you building?', 'Hangi ekranı yapıyorsunuz?')}>
+          <dl className="demo-screens">
+            {screens.map(([en, tr, names]) => (
+              <div key={en}>
+                <dt>{L(en, tr)}</dt>
+                <dd>{names.split(' ').map((name) => <span key={name}>{rich(`\`${name}\``)} </span>)}</dd>
+              </div>
+            ))}
+          </dl>
         </Card>
         <Card title={L('Color schemes', 'Renk düzenleri')}>
           <SchemePicker value={scheme} onChange={setScheme} />
-        </Card>
-        <Card title={L('Languages', 'Diller')}>
-          <p style={{ marginBottom: 10 }}>
-            {L(
-              'English is the default and Turkish is included. Add any other language; missing texts stay English.',
-              'Varsayılan dil İngilizce, Türkçe hazır gelir. İstediğiniz dili ekleyin; eksik metinler İngilizce kalır.',
-            )}
-          </p>
-          <CodeBlock code={language} label={L('Languages', 'Diller')} />
         </Card>
       </CardGrid>
     </>
@@ -212,12 +197,19 @@ export function Showcase({ group: groupId, item, go, lang, setLang, scheme, setS
   const title = (g) => (lang === 'tr' ? g.tr : g.en);
 
   useEffect(() => {
-    document.title = `${group ? title(group) : groupId === 'icons' ? L('Icons', 'Simgeler') : L('Start', 'Başlangıç')} ‹ ${L('Classic Admin', 'Klasik Admin')}`;
+    document.title = `${group ? title(group) : { icons: L('Icons', 'Simgeler'), guide: L('How to use it', 'Nasıl kullanılır') }[groupId] ?? L('Start', 'Başlangıç')} ‹ ${L('Classic Admin', 'Klasik Admin')}`;
     if (item) document.getElementById(item)?.scrollIntoView();
   }, [groupId, item, lang]);
 
   const menu = [
     { id: 'start', label: L('Start', 'Başlangıç'), icon: 'dashboard' },
+    { id: 'panel', label: L('Sample panel', 'Örnek panel'), icon: 'welcome-widgets-menus' },
+    {
+      id: 'guide',
+      label: L('How to use it', 'Nasıl kullanılır'),
+      icon: 'book',
+      children: chapters.map((chapter) => ({ id: `guide/${chapter.id}`, label: L(chapter.en, chapter.tr) })),
+    },
     { type: 'separator' },
     ...groups.map((g) => ({
       id: g.id,
@@ -226,8 +218,6 @@ export function Showcase({ group: groupId, item, go, lang, setLang, scheme, setS
       children: g.items.map((entry) => ({ id: `${g.id}/${entry.id}`, label: entry.names[0] })),
     })),
     { id: 'icons', label: L('Icons', 'Simgeler'), icon: 'star-filled' },
-    { type: 'separator' },
-    { id: 'panel', label: L('Sample panel', 'Örnek panel'), icon: 'wordpress' },
   ];
   const commands = useMemo(
     () => [
@@ -242,8 +232,15 @@ export function Showcase({ group: groupId, item, go, lang, setLang, scheme, setS
           })),
         ),
       ),
+      ...chapters.map((chapter) => ({
+        id: `guide/${chapter.id}`,
+        group: L('How to use it', 'Nasıl kullanılır'),
+        label: L(chapter.en, chapter.tr),
+        icon: 'book',
+        onSelect: () => go(`guide/${chapter.id}`),
+      })),
       { id: 'icons', label: L('Icons', 'Simgeler'), icon: 'star-filled', onSelect: () => go('icons') },
-      { id: 'panel', label: L('Sample panel', 'Örnek panel'), icon: 'wordpress', onSelect: () => go('panel') },
+      { id: 'panel', label: L('Sample panel', 'Örnek panel'), icon: 'welcome-widgets-menus', onSelect: () => go('panel') },
     ],
     [lang, go],
   );
@@ -258,9 +255,12 @@ export function Showcase({ group: groupId, item, go, lang, setLang, scheme, setS
           <AdminBarItem icon="search" compact aria-label={L('Find a component', 'Bileşen bul')} onClick={() => setPalette(true)}>
             {L('Find', 'Bul')} (Ctrl+K)
           </AdminBarItem>
+          <AdminBarItem icon="editor-code" compact href="https://github.com/eyupfidan/classic-admin">
+            GitHub
+          </AdminBarItem>
         </AdminBar>
       }
-      menu={<AdminMenu items={menu} current={group && item ? `${group.id}/${item}` : groupId} onNavigate={(id) => go(id === 'start' ? '' : id)} />}
+      menu={<AdminMenu items={menu} current={item && (group || groupId === 'guide') ? `${groupId}/${item}` : groupId} onNavigate={(id) => go(id === 'start' ? '' : id)} />}
       footer={L('Independent work, not an official WordPress product.', 'Bağımsız bir çalışmadır, resmî bir WordPress ürünü değildir.')}
     >
       {group ? (
@@ -272,6 +272,8 @@ export function Showcase({ group: groupId, item, go, lang, setLang, scheme, setS
         </div>
       ) : groupId === 'icons' ? (
         <Icons />
+      ) : groupId === 'guide' ? (
+        <Guide key={lang} go={go} />
       ) : (
         <Start go={go} scheme={scheme} setScheme={setScheme} />
       )}

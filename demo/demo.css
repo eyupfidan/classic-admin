@@ -99,3 +99,30 @@ body {
   gap: 8px;
   margin-bottom: 12px;
 }
+.demo-list {
+  margin: 0 0 10px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.demo-list li {
+  margin-bottom: 4px;
+}
+.demo-screens {
+  margin: 0;
+}
+.demo-screens > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 2fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--cl-line-soft);
+}
+.demo-screens > div:first-child {
+  border-top: 0;
+}
+.demo-screens dt {
+  font-weight: 600;
+}
+.demo-screens dd {
+  margin: 0;
+}

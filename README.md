@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-1d2327" alt="License: GPL-2.0-or-later"></a>
 </p>
 
-<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Live demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Sample panel</b></a></p>
+<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Live demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/guide"><b>Guide</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Sample panel</b></a></p>
 
 <p align="center">English · <a href="README.tr.md">Türkçe</a></p>
 
@@ -206,6 +206,61 @@ For everything else, start from the sample panel in [demo/panel](demo/panel). Al
 
 Before you go live, your backend has to check who is logged in, what they may do, and the HTML they send.
 
+## Common tasks
+
+The [guide](https://eyupfidan.github.io/classic-admin/#/guide) walks through these with live examples.
+
+**A form field with an error message**
+
+```jsx
+<Field label="Site Title" error={error} required>
+  <TextInput value={title} onChange={setTitle} />
+</Field>
+```
+
+**A list with status filters, bulk actions and paging**
+
+```jsx
+<FilterLinks value={filter} onChange={setFilter} items={[{ id: 'all', label: 'All', count: 12 }, { id: 'draft', label: 'Drafts', count: 3 }]} />
+<ListTable
+  rows={posts}
+  pageSize={20}
+  columns={[{ key: 'title', label: 'Title', sortable: true }, { key: 'author', label: 'Author' }]}
+  rowActions={(post) => [{ label: 'Edit', onClick: () => edit(post) }]}
+  bulkActions={[{ value: 'trash', label: 'Move to Trash' }]}
+  onBulkAction={(action, ids) => trash(ids)}
+/>
+```
+
+**Ask first, then report**
+
+```jsx
+const confirm = useConfirm();
+const toast = useToast();
+
+const emptyTrash = async () => {
+  if (await confirm({ title: 'Empty the Trash?', confirmLabel: 'Empty Trash', danger: true })) {
+    await api.emptyTrash();
+    toast('Trash emptied.', { type: 'success' });
+  }
+};
+```
+
+**Insert an image into the editor**
+
+```jsx
+const editor = useRef(null);
+const [picking, setPicking] = useState(false);
+
+<ClassicEditor ref={editor} value={html} onChange={setHtml} onAddMedia={() => setPicking(true)} />
+<MediaPicker
+  open={picking}
+  onClose={() => setPicking(false)}
+  items={files}
+  onUpload={upload}
+  onSelect={(file) => editor.current.insertHTML(`<img src="${file.src}" alt="${file.alt}">`)}
+/>
+```
 
 ## Color schemes
 

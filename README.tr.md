@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--2.0--or--later-1d2327" alt="Lisans: GPL-2.0-or-later"></a>
 </p>
 
-<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Canlı demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Örnek panel</b></a></p>
+<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Canlı demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/guide"><b>Rehber</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Örnek panel</b></a></p>
 
 <p align="center"><a href="README.md">English</a> · Türkçe</p>
 
@@ -206,6 +206,61 @@ Gerisi için [demo/panel](demo/panel) içindeki örnek panelden başlayın. Tüm
 
 Canlıya geçmeden önce sunucunuz kimin giriş yaptığını, neye yetkisi olduğunu ve gönderilen HTML'i denetlemelidir.
 
+## Sık yapılan işler
+
+[Rehber](https://eyupfidan.github.io/classic-admin/#/guide) bunları çalışan örneklerle adım adım anlatır.
+
+**Hata iletili form alanı**
+
+```jsx
+<Field label="Site başlığı" error={error} required>
+  <TextInput value={title} onChange={setTitle} />
+</Field>
+```
+
+**Durum süzgeçli, toplu işlemli ve sayfalı liste**
+
+```jsx
+<FilterLinks value={filter} onChange={setFilter} items={[{ id: 'all', label: 'Tümü', count: 12 }, { id: 'draft', label: 'Taslaklar', count: 3 }]} />
+<ListTable
+  rows={posts}
+  pageSize={20}
+  columns={[{ key: 'title', label: 'Başlık', sortable: true }, { key: 'author', label: 'Yazar' }]}
+  rowActions={(post) => [{ label: 'Düzenle', onClick: () => edit(post) }]}
+  bulkActions={[{ value: 'trash', label: 'Çöpe taşı' }]}
+  onBulkAction={(action, ids) => trash(ids)}
+/>
+```
+
+**Önce sor, sonra bildir**
+
+```jsx
+const confirm = useConfirm();
+const toast = useToast();
+
+const emptyTrash = async () => {
+  if (await confirm({ title: 'Çöp boşaltılsın mı?', confirmLabel: 'Çöpü boşalt', danger: true })) {
+    await api.emptyTrash();
+    toast('Çöp boşaltıldı.', { type: 'success' });
+  }
+};
+```
+
+**Editöre görsel ekleme**
+
+```jsx
+const editor = useRef(null);
+const [picking, setPicking] = useState(false);
+
+<ClassicEditor ref={editor} value={html} onChange={setHtml} onAddMedia={() => setPicking(true)} />
+<MediaPicker
+  open={picking}
+  onClose={() => setPicking(false)}
+  items={files}
+  onUpload={upload}
+  onSelect={(file) => editor.current.insertHTML(`<img src="${file.src}" alt="${file.alt}">`)}
+/>
+```
 
 ## Renk düzenleri
 

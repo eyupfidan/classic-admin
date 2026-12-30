@@ -1,9 +1,14 @@
-# Publishes the showcase. Turn it on once: Settings → Pages → Source → GitHub Actions.
+# Publishes the showcase as the home page.
+# Best set up with Settings → Pages → Source → GitHub Actions. With "Deploy from a branch", GitHub
+# first publishes the README; the workflow_run trigger then puts the showcase back in its place.
 name: Showcase
 
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [pages build and deployment, pages-build-deployment]
+    types: [completed]
   workflow_dispatch:
 
 permissions:

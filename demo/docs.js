@@ -1,6 +1,12 @@
 // Everything the showcase documents is read from the source files, so it cannot drift from the code.
 const components = import.meta.glob('../src/components/*.jsx', { query: '?raw', import: 'default', eager: true });
 const examples = import.meta.glob('./examples/*.jsx', { query: '?raw', import: 'default', eager: true });
+// The build shortens function names, so an example is identified by its export instead of `Example.name`.
+const exportNames = new Map(
+  Object.values(import.meta.glob('./examples/*.jsx', { eager: true })).flatMap((file) =>
+    Object.entries(file).map(([name, value]) => [value, name]),
+  ),
+);
 
 /** { Button: { text, props: [{ name, type, required, initial, text }] } } */
 export const api = {};
@@ -16,7 +22,8 @@ for (const source of Object.values(components)) {
 }
 
 /** Source of one example, with `L('en', 'tr')` replaced by the text of the current language. */
-export function exampleCode(name, lang) {
+export function exampleCode(Example, lang) {
+  const name = exportNames.get(Example);
   const source = Object.values(examples).find((s) => s.includes(`export function ${name}(`)) ?? '';
   const start = source.indexOf(`export function ${name}(`);
   const string = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`;
