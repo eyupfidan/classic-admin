@@ -10,9 +10,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0--or--later-1d2327" alt="License: GPL-2.0-or-later"></a>
 </p>
 
-<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Live demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/guide"><b>Guide</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Sample panel</b></a></p>
+<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Live demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/guide"><b>Guide</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Sample panel</b></a> · <a href="https://www.npmjs.com/package/classic-admin"><b>npm</b></a></p>
 
 <p align="center">English · <a href="README.tr.md">Türkçe</a></p>
+
+```sh
+npm install classic-admin
+```
 
 **Leaving WordPress, but your editors love its admin?** Classic Admin gives you that admin as React components, so you can put it in front of your own CMS. The dark side menu, the post lists, the publish box and the classic editor are where people expect them. Nobody has to learn a new panel.
 

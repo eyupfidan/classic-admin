@@ -10,9 +10,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--2.0--or--later-1d2327" alt="Lisans: GPL-2.0-or-later"></a>
 </p>
 
-<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Canlı demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/guide"><b>Rehber</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Örnek panel</b></a></p>
+<p align="center"><a href="https://eyupfidan.github.io/classic-admin/"><b>Canlı demo</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/guide"><b>Rehber</b></a> · <a href="https://eyupfidan.github.io/classic-admin/#/panel"><b>Örnek panel</b></a> · <a href="https://www.npmjs.com/package/classic-admin"><b>npm</b></a></p>
 
 <p align="center"><a href="README.md">English</a> · Türkçe</p>
+
+```sh
+npm install classic-admin
+```
 
 **WordPress'i bırakıyorsunuz ama ekip panelini mi seviyor?** Klasik Admin o paneli React bileşenleri olarak verir; kendi CMS'inizin önüne koyarsınız. Koyu yan menü, yazı listeleri, yayımla kutusu ve klasik editör herkesin alıştığı yerdedir. Kimse yeni bir panel öğrenmek zorunda kalmaz.
 

@@ -135,7 +135,12 @@ function Start({ go, scheme, setScheme }) {
           <Button onClick={() => go('basics')}>{L('See components', 'Bileşenleri gör')}</Button>
         </div>
       </WelcomePanel>
-      <div style={{ height: 16 }} />
+      <div className="demo-install">
+        <CodeBlock code="npm install classic-admin" label={L('Install command', 'Kurulum komutu')} />
+        <a className="cl-link" href="https://www.npmjs.com/package/classic-admin">
+          {L('View on npm', 'npm sayfası')}
+        </a>
+      </div>
       <CardGrid min={400}>
         <Card title={L('Which screen are you building?', 'Hangi ekranı yapıyorsunuz?')}>
           <dl className="demo-screens">
