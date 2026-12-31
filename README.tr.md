@@ -58,6 +58,8 @@ Klasik Admin yalnızca arayüzdür. İçeriğin saklanması, kullanıcılar, yet
 | Site sağlığı | `SiteHealth` |
 | Ayarlar ve profil | `SettingsTable`, `Field`, `SchemePicker` |
 
+![Başlangıç kutuları, hızlı düzenleme, sürümler, görsel düzenleyici, özelleştirici ve bileşen alanları](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/screens.webp)
+
 ## Bileşenler
 
 ![Editör, bildirimler, liste tablosu, yayımla kutusu, renk seçici, takvim, menüler ve kartlar](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/components.webp)
@@ -382,7 +384,7 @@ npm run test:types      # tipleri denetler, derlemeden sonra
 npm run build:showcase  # durağan vitrin, showcase/ içine; çift tıklayınca açılır
 ```
 
-Dil ve bileşen eklemek için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın (İngilizce).
+Dil ve bileşen eklemek için [CONTRIBUTING.md](CONTRIBUTING.md), sürümlerde neyin değiştiği için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın (İngilizce).
 
 ## Lisans
 

@@ -58,6 +58,8 @@ Classic Admin is the interface only. Content storage, users, permissions and pub
 | Site Health | `SiteHealth` |
 | Settings and Profile | `SettingsTable`, `Field`, `SchemePicker` |
 
+![Dashboard boxes, quick edit, revisions, image editor, customizer and widget areas](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/screens.webp)
+
 ## Components
 
 ![Editor, notices, list table, publish box, color picker, calendar, menus and cards](https://raw.githubusercontent.com/eyupfidan/classic-admin/main/docs/images/components.webp)
@@ -382,7 +384,7 @@ npm run test:types      # checks the types, after a build
 npm run build:showcase  # static showcase, to showcase/; opens with a double click
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for adding languages and components.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for adding languages and components, and [CHANGELOG.md](CHANGELOG.md) for what is new.
 
 ## License
 
